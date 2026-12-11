@@ -1,0 +1,25 @@
+<section id="stage1">
+<p class="eyebrow">Stage 1 · simple simulator</p>
+<h2>PPO learns well, but a good rule is just as good</h2>
+<div style="display:flex;gap:64px">
+<div style="width:980px;display:flex;flex-direction:column;gap:24px">
+<p class="small">With hidden slow-downs (ping looks fine, photo is 3× slower) · score per image, bars start at 0.65</p>
+<div class="vbars" style="height:400px">
+<div class="vbar"><p class="val">0.684</p><div class="bar b-off" style="height:43px"></div></div>
+<div class="vbar"><p class="val">0.744</p><div class="bar b-on" style="height:119px"></div></div>
+<div class="vbar"><p class="val" style="color:var(--bad)">0.722</p><div class="bar b-rule" style="height:91px"></div></div>
+<div class="vbar"><p class="val">0.830</p><div class="bar b-rule" style="height:228px"></div></div>
+<div class="vbar"><p class="val">0.838</p><div class="bar b-ppo" style="height:238px"></div></div>
+<div class="vbar"><p class="val">0.909</p><div class="bar b-orc" style="height:328px"></div></div>
+</div>
+<div class="vlabels" style="margin-top:0"><p>Always offload</p><p>Always onboard</p><p>Ping rule</p><p>Probe rule</p><p>PPO</p><p>Oracle</p></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:32px">
+<div><h3 style="font-size:32px">Clean WiFi</h3><p class="small">PPO 0.905 = oracle 0.905, but the ping rule scores 0.906.</p></div>
+<div><h3 style="font-size:32px">Hidden slow-downs</h3><p class="small">Ping rule breaks (0.722); probe rule 0.830 ≈ PPO 0.838.</p></div>
+<div><h3 style="font-size:32px">New networks</h3><p class="small">A rule re-tuned to each network beat or tied PPO on all 14 (PPO up to −0.042).</p></div>
+</div>
+</div>
+<p class="pg">6</p>
+<aside>Stage 1 is a toy simulator where WiFi quality is a hidden number between zero and one. On clean WiFi, PPO learned a near-perfect switch, 0.905, matching the oracle, but a simple ping threshold got 0.906. So no need for learning there. Then we added hidden slow-downs: the ping stays fast but photos take three times longer, like a crowded channel. The ping rule collapses to 0.722, worse than never offloading. The probe rule, which watches the last offload time, gets 0.830, and PPO 0.838, basically the same trick. Finally we trained PPO on many random networks and tested on 14 new ones: a rule simply re-tuned to each network always won or tied. Lesson one: calibrating to the real network matters more than the method.</aside>
+</section>

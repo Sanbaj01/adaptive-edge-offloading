@@ -1,0 +1,12 @@
+=== recorded flight, deadline 60 ms: 20 seeds x 3 loops, mean reward per tick ===
+reference = best rule: rssi_rule[apt] (> -77 dBm)
+method                                                       reward  offload   vs reference (95% CI)
+always_onboard                                               0.7505    0.0%   -0.1162 ± 0.0047
+always_offload                                               0.7326  100.0%   -0.1340 ± 0.0073
+probe_rule[apt]                                              0.8387   80.9%   -0.0280 ± 0.0008
+rssi_rule[apt] (> -77 dBm)                                   0.8667   78.8%   +0.0000 ± 0.0000
+map_rule[apt]                                                0.8570   65.7%   -0.0097 ± 0.0018
+ppo_apt_link_rssi_s0                                         0.8706   74.3%   +0.0039 ± 0.0011
+ppo_apt_link_rssi_s1                                         0.8715   75.8%   +0.0048 ± 0.0008
+ppo_apt_link_rssi_s2                                         0.8715   75.0%   +0.0048 ± 0.0009
+hindsight_oracle                                             0.9277   88.9%   +0.0610 ± 0.0034

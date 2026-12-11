@@ -1,0 +1,19 @@
+<section id="teams" class="accent">
+<p class="eyebrow" style="color:var(--ink)">Teams of 3 drones · one WiFi · one server</p>
+<h2>Coordination is where learning clearly pays off</h2>
+<div style="display:flex;gap:64px;align-items:flex-start">
+<div style="width:640px;display:flex;flex-direction:column;gap:16px">
+<p style="font-family:'Space Grotesk',Arial,sans-serif;font-size:120px;font-weight:700;line-height:1">+0.008</p>
+<p style="font-size:32px;line-height:1.4">Teams of 3: teammate-aware PPO beats every team rule, 3/3 runs, at both deadlines. With 5 drones: +0.022 (slide 16).</p>
+</div>
+<table class="tbl" style="flex:1;color:var(--ink)">
+<tr><th>Real walk, vs best team rule</th><th style="width:34%">100 ms</th><th style="width:30%">60 ms</th></tr>
+<tr><td>PPO + RSSI</td><td>−0.002 to −0.003</td><td>−0.010 to −0.013</td></tr>
+<tr><td>PPO + RSSI + teammates</td><td>+0.004 to +0.008</td><td>+0.006 to +0.007</td></tr>
+<tr><td>Always offload</td><td>0.36 (road jams)</td><td>−0.61</td></tr>
+</table>
+</div>
+<p style="font-size:28px;line-height:1.4">Photos share one road: when everyone offloads, everyone is late. PPO’s one extra input, the share of teammates who offloaded last tick, is what makes it win.</p>
+<p class="pg" style="color:var(--ink)">13</p>
+<aside>Now the setting where learning clearly helped. Three drones share one WiFi access point and one edge server. Photos share the same road: if everyone offloads at once, everyone arrives late. Always offloading collapses to 0.36 at 100 milliseconds and below zero at 60. We wrote two team rules, a signal-plus-teammates rule and taking turns. PPO got one extra input: what share of its teammates offloaded on the last tick. Tested on the real walk, with each drone replaying a different loop, teammate-aware PPO beat the best team rule on all three runs at both deadlines, up to 0.008, and later even more with five drones. Without the teammate input, it lost. Deciding who uses the shared road, and when, is hard to write as a rule but learnable.</aside>
+</section>

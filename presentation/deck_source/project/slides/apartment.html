@@ -1,0 +1,15 @@
+<section id="apartment" class="alt">
+<p class="eyebrow">Real apartment rebuilt in Isaac Lab · 60 ms</p>
+<h2>Calibrate to the place, then learn</h2>
+<p class="lead">Trained in the simulated apartment (WiFi replayed from the nearest recorded spot), then tested on the real walk against the RSSI rule (0.867).</p>
+<div class="mchart">
+<div class="mhead"><p style="width:560px"></p><p style="width:360px;text-align:right;padding-right:16px">← PPO worse</p><p style="width:360px;padding-left:16px">PPO better →</p></div>
+<div class="mrow"><p class="mlab">PPO, ping clues only</p><div class="mneg"><div class="mbar b-bad" style="width:335px"></div></div><div class="mpos"></div><p class="mval" style="color:var(--bad)">−0.045 to −0.048</p></div>
+<div class="mrow"><p class="mlab">PPO + position</p><div class="mneg"><div class="mbar b-bad" style="width:227px"></div></div><div class="mpos"></div><p class="mval" style="color:var(--bad)">−0.026 to −0.037</p></div>
+<div class="mrow"><p class="mlab">PPO + RSSI + position</p><div class="mneg"><div class="mbar b-bad" style="width:14px"></div></div><div class="mpos"></div><p class="mval" style="color:var(--bad)">−0.001 to −0.003</p></div>
+<div class="mrow"><p class="mlab"><b>PPO + RSSI</b></p><div class="mneg"></div><div class="mpos"><div class="mbar b-ppo" style="width:32px"></div></div><p class="mval" style="color:var(--ppo)">+0.004 to +0.005 (3/3)</p></div>
+</div>
+<p class="small">Memorised positions didn’t transfer to the real walk. Also tried: pre-training on made-up worlds (small help, not better), more realistic made-up worlds (still too careful), 100 ms deadline (+0.001 to +0.002).</p>
+<p class="pg">12</p>
+<aside>Back in Isaac Lab, we rebuilt the real apartment: the simulated drone patrols the walk’s route and its WiFi is replayed from the nearest recorded spot. In the simulator, PPO with signal strength and position won by about 0.005. But on the real walk the position policies lost: what they memorised about positions didn’t carry over, because real WiFi changes gradually and walk positions were only estimates. The one that won was PPO with signal strength only: 0.871 versus 0.867, on all three runs. Small, but the first consistent learner win on real data. We also tried pre-training on made-up worlds and more realistic made-up worlds; neither beat simply training in the right place. Lesson two: calibrate to the place, then learn.</aside>
+</section>

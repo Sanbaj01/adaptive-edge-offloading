@@ -1,0 +1,36 @@
+# WiFi password for the ESP32 (see esp32/link_recorder/secrets.h.example)
+esp32/link_recorder/secrets.h
+
+# personal working files, not part of the project artifact
+RESUME.md
+Baseline_checkpoint.docx
+memory/
+.claude/
+
+# Python / editors
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Large or machine-specific outputs. The final checkpoint of every run is added
+# explicitly (git add -f), because that is the one the evaluators load.
+runs/**/*.pt
+runs/**/events.out.tfevents.*
+runs/**/*.log
+runs/**/*.out
+runs/**/*_logs/
+runs/videos
+explainer_video/out
+explainer_video/media
+report/web/index.html
+report/.tectonic_cache/
+*.aux
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+walk_d*.txt
+paper/*.log
+paper/*.out
+paper/*.aux

@@ -1,0 +1,21 @@
+{
+ "n": 4000,
+ "width": 324,
+ "height": 244,
+ "hfov_deg": 87.0,
+ "near_m": 2.0,
+ "classes": [
+  "none",
+  "left",
+  "center",
+  "right"
+ ],
+ "seed": 1,
+ "renderer": "torch ray-caster",
+ "class_counts": [
+  2358,
+  557,
+  501,
+  584
+ ]
+}

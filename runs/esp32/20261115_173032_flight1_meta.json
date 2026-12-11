@@ -1,0 +1,338 @@
+{
+ "name": "flight1",
+ "note": "3 loops, slow walk, 5 s stop at each spot, tap on arrival",
+ "start": 1794785432.0652819,
+ "hotspot": {
+  "ssid": "abhijeet",
+  "channel": 11,
+  "mode": "AP"
+ },
+ "labels": [
+  {
+   "time": 1794785448.3789806,
+   "label": "desk",
+   "source": "phone"
+  },
+  {
+   "time": 1794785458.0426977,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794785468.786409,
+   "label": "window_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785481.254748,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785494.8689575,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794785506.0965607,
+   "label": "closet_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785518.3002377,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794785526.6556697,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785538.7032018,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794785547.3616722,
+   "label": "outside_island",
+   "source": "phone"
+  },
+  {
+   "time": 1794785561.7650056,
+   "label": "outside_door_stive",
+   "source": "phone"
+  },
+  {
+   "time": 1794785578.5619278,
+   "label": "outside_pantry_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785594.6857245,
+   "label": "outside_island",
+   "source": "phone"
+  },
+  {
+   "time": 1794785606.689559,
+   "label": "outside_sofa",
+   "source": "phone"
+  },
+  {
+   "time": 1794785623.5927114,
+   "label": "Outside_patio",
+   "source": "phone"
+  },
+  {
+   "time": 1794785638.5204985,
+   "label": "outside_sofa",
+   "source": "phone"
+  },
+  {
+   "time": 1794785649.6412942,
+   "label": "outside_tv_table",
+   "source": "phone"
+  },
+  {
+   "time": 1794785659.9855204,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794785668.0970027,
+   "label": "outside_main_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794785681.7474203,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794785690.9845245,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785700.0151396,
+   "label": "desk",
+   "source": "phone"
+  },
+  {
+   "time": 1794785712.7533522,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794785724.8323176,
+   "label": "window_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785743.3271477,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785753.8307054,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794785767.4085584,
+   "label": "closet_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785782.554235,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794785791.9684582,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785802.9442608,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794785815.8667278,
+   "label": "outside_island",
+   "source": "phone"
+  },
+  {
+   "time": 1794785830.7246044,
+   "label": "outside_door_stive",
+   "source": "phone"
+  },
+  {
+   "time": 1794785846.1774056,
+   "label": "outside_pantry_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794785866.1217852,
+   "label": "outside_island",
+   "source": "phone"
+  },
+  {
+   "time": 1794785879.0720463,
+   "label": "outside_sofa",
+   "source": "phone"
+  },
+  {
+   "time": 1794785896.375222,
+   "label": "Outside_patio",
+   "source": "phone"
+  },
+  {
+   "time": 1794785914.6317942,
+   "label": "outside_sofa",
+   "source": "phone"
+  },
+  {
+   "time": 1794785931.8883116,
+   "label": "outside_tv_table",
+   "source": "phone"
+  },
+  {
+   "time": 1794785946.7282863,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794785963.609912,
+   "label": "outside_main_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794785981.5426276,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794785995.0658152,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794786005.668667,
+   "label": "desk",
+   "source": "phone"
+  },
+  {
+   "time": 1794786017.3966072,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794786033.0768886,
+   "label": "window_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794786055.388118,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794786064.8575337,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794786077.5035686,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794786087.9175894,
+   "label": "closet_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794786099.5861163,
+   "label": "center_bed",
+   "source": "phone"
+  },
+  {
+   "time": 1794786106.9279158,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794786124.5460126,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794786136.3676958,
+   "label": "outside_island",
+   "source": "phone"
+  },
+  {
+   "time": 1794786150.095245,
+   "label": "outside_door_stive",
+   "source": "phone"
+  },
+  {
+   "time": 1794786167.7012239,
+   "label": "outside_pantry_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794786182.2809627,
+   "label": "outside_island",
+   "source": "phone"
+  },
+  {
+   "time": 1794786196.8353498,
+   "label": "outside_sofa",
+   "source": "phone"
+  },
+  {
+   "time": 1794786214.8380523,
+   "label": "Outside_patio",
+   "source": "phone"
+  },
+  {
+   "time": 1794786232.197199,
+   "label": "outside_sofa",
+   "source": "phone"
+  },
+  {
+   "time": 1794786245.8952117,
+   "label": "outside_tv_table",
+   "source": "phone"
+  },
+  {
+   "time": 1794786271.1929326,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794786287.4217546,
+   "label": "outside_main_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794786302.8988245,
+   "label": "outside_door",
+   "source": "phone"
+  },
+  {
+   "time": 1794786317.2255313,
+   "label": "door_corner",
+   "source": "phone"
+  },
+  {
+   "time": 1794786328.0841632,
+   "label": "desk",
+   "source": "phone"
+  }
+ ],
+ "end": 1794786336.5249603
+}

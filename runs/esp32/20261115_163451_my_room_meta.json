@@ -1,0 +1,61 @@
+{
+ "name": "my_room",
+ "note": "laptop on desk in my room",
+ "start": 1794782091.857012,
+ "hotspot": {
+  "ssid": "abhijeet",
+  "channel": 11,
+  "mode": "AP"
+ },
+ "labels": [
+  {
+   "time": 1794782095.0428958,
+   "label": "desk"
+  },
+  {
+   "time": 1794782276.0634143,
+   "label": "window_corner"
+  },
+  {
+   "time": 1794782427.969305,
+   "label": "door_corner"
+  },
+  {
+   "time": 1794782616.4981506,
+   "label": "closet_corner"
+  },
+  {
+   "time": 1794782752.437302,
+   "label": "center_bed"
+  },
+  {
+   "time": 1794782837.2547052,
+   "label": "outside_door"
+  },
+  {
+   "time": 1794782941.7836337,
+   "label": "outside_door_stive"
+  },
+  {
+   "time": 1794783092.0813339,
+   "label": "outside_pantry_corner"
+  },
+  {
+   "time": 1794783207.0840425,
+   "label": "outside_sofa"
+  },
+  {
+   "time": 1794783347.9497235,
+   "label": "outside_tv_table"
+  },
+  {
+   "time": 1794783474.9521713,
+   "label": "outside_island"
+  },
+  {
+   "time": 1794783626.082848,
+   "label": "outside_main_door"
+  }
+ ],
+ "end": 1794783793.436594
+}

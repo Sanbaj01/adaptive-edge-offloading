@@ -1,0 +1,55 @@
+/dev/nvme0n1p5   87G   80G  3.5G  96% /
+17:19:33 train st1_t5_d100_link_rssi_team_s0
+17:21:09 train st1_t5_d100_link_rssi_team_s1
+17:22:45 train st1_t5_d100_link_rssi_team_s2
+17:24:20 eval eval_st1_t5_d100
+17:26:43 train st2_t5_d100_link_rssi_team_s0
+17:28:20 train st2_t5_d100_link_rssi_team_s1
+17:29:57 train st2_t5_d100_link_rssi_team_s2
+17:31:34 eval eval_st2_t5_d100
+17:34:01 train st3_t5_d100_link_rssi_team_s0
+17:35:40 train st3_t5_d100_link_rssi_team_s1
+17:37:17 train st3_t5_d100_link_rssi_team_s2
+17:38:55 eval eval_st3_t5_d100
+17:41:26 train st1_t5_d60_link_rssi_team_s0
+17:43:02 train st1_t5_d60_link_rssi_team_s1
+17:44:38 train st1_t5_d60_link_rssi_team_s2
+17:46:14 eval eval_st1_t5_d60
+17:48:37 train st2_t5_d60_link_rssi_team_s0
+17:50:14 train st2_t5_d60_link_rssi_team_s1
+17:51:50 train st2_t5_d60_link_rssi_team_s2
+17:53:27 eval eval_st2_t5_d60
+17:55:54 train st3_t5_d60_link_rssi_team_s0
+17:57:31 train st3_t5_d60_link_rssi_team_s1
+17:59:10 train st3_t5_d60_link_rssi_team_s2
+18:00:47 eval eval_st3_t5_d60
+18:03:18 train st1_t3_d100_link_rssi_team_s0
+18:04:54 train st1_t3_d100_link_rssi_team_s1
+18:06:29 train st1_t3_d100_link_rssi_team_s2
+18:08:04 eval eval_st1_t3_d100
+18:10:09 train st2_t3_d100_link_rssi_team_s0
+18:11:46 train st2_t3_d100_link_rssi_team_s1
+18:13:22 train st2_t3_d100_link_rssi_team_s2
+18:15:01 eval eval_st2_t3_d100
+18:17:07 train st3_t3_d100_link_rssi_team_s0
+18:18:45 train st3_t3_d100_link_rssi_team_s1
+18:20:34 train st3_t3_d100_link_rssi_team_s2
+18:23:25 eval eval_st3_t3_d100
+18:26:29 train st1_t3_d60_link_rssi_team_s0
+18:28:44 train st1_t3_d60_link_rssi_team_s1
+18:30:57 train st1_t3_d60_link_rssi_team_s2
+18:33:10 eval eval_st1_t3_d60
+18:36:07 train st2_t3_d60_link_rssi_team_s0
+18:38:12 train st2_t3_d60_link_rssi_team_s1
+18:39:48 train st2_t3_d60_link_rssi_team_s2
+18:41:24 eval eval_st2_t3_d60
+18:43:30 train st3_t3_d60_link_rssi_team_s0
+18:45:08 train st3_t3_d60_link_rssi_team_s1
+18:46:46 train st3_t3_d60_link_rssi_team_s2
+18:48:23 eval eval_st3_t3_d60
+18:50:32 ===== training + evals done
+18:50:32 record runs/videos/data/st1_team5_d100.npz
+18:50:56 record runs/videos/data/st2_team5_d100.npz
+18:51:22 record runs/videos/data/st3_team5_d100.npz
+18:54:09 ===== all done
+/dev/nvme0n1p5   87G   80G  3.5G  96% /

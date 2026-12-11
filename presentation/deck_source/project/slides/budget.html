@@ -1,0 +1,41 @@
+<section id="budget">
+<p class="eyebrow">The deadline</p>
+<h2>A late answer is worth nothing</h2>
+<div style="position:relative;display:flex;flex-direction:column;gap:36px;padding-top:56px">
+<div style="position:absolute;left:1020px;top:0;width:4px;height:400px;background:var(--bad)"></div>
+<p style="position:absolute;left:1040px;top:0;width:500px;font-size:24px;font-weight:600;color:var(--bad)">deadline: 100 ms</p>
+<div style="display:flex;align-items:center">
+<p style="width:420px;font-size:28px">Onboard</p>
+<div style="width:210px;height:56px;background:var(--onboard)"></div>
+<p style="padding-left:20px;font-size:28px">35 ms · on time</p>
+</div>
+<div style="display:flex;align-items:center">
+<p style="width:420px;font-size:28px">Offload, good WiFi</p>
+<div style="width:48px;height:56px;background:var(--rule)"></div>
+<div style="width:168px;height:56px;background:var(--offload)"></div>
+<div style="width:72px;height:56px;background:#3BA7A0"></div>
+<p style="padding-left:20px;font-size:28px">48 ms · on time</p>
+</div>
+<div style="display:flex;align-items:center">
+<p style="width:420px;font-size:28px">Offload, weak WiFi</p>
+<div style="width:48px;height:56px;background:var(--rule)"></div>
+<div style="width:462px;height:56px;background:var(--offload)"></div>
+<div style="width:72px;height:56px;background:#3BA7A0"></div>
+<p style="padding-left:20px;font-size:28px">97 ms · just in time</p>
+</div>
+<div style="display:flex;align-items:center">
+<p style="width:420px;font-size:28px">Offload, bad WiFi</p>
+<div style="width:48px;height:56px;background:var(--rule)"></div>
+<div style="width:900px;height:56px;background:var(--offload)"></div>
+<div style="width:72px;height:56px;background:#3BA7A0"></div>
+<p style="padding-left:20px;font-size:28px;color:var(--bad);font-weight:600">170 ms · late</p>
+</div>
+</div>
+<div style="display:flex;gap:48px">
+<div style="display:flex;align-items:center;gap:12px"><div style="width:32px;height:32px;background:var(--rule)"></div><p style="font-size:24px">prepare image 8 ms</p></div>
+<div style="display:flex;align-items:center;gap:12px"><div style="width:32px;height:32px;background:var(--offload)"></div><p style="font-size:24px">WiFi there and back</p></div>
+<div style="display:flex;align-items:center;gap:12px"><div style="width:32px;height:32px;background:#3BA7A0"></div><p style="font-size:24px">big model 12 ms</p></div>
+</div>
+<p class="pg">3</p>
+<aside>Here is where the time goes. Onboard is always about 35 milliseconds. An offload has three parts: about 8 milliseconds to prepare the image, the WiFi trip, and 12 milliseconds for the big model. With good WiFi the total is about 48 milliseconds. As WiFi weakens the orange part grows, and at some point the answer arrives after the deadline. In the real world we later also tested a stricter 60 millisecond deadline, standing in for a faster drone. The key point: the WiFi part is the only thing that varies, and the drone has to guess it.</aside>
+</section>

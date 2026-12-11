@@ -1,0 +1,42 @@
+# The user's apartment, with the link replayed from real ESP32 recordings.
+# Selected with --set '{"layout": "apartment"}'; merged over isaac/config.yaml.
+#
+# Env-local metres. Mapped spot positions come from esp32/spots.json (desk at
+# the origin, x east, y south) shifted by spot_offset, so the desk/laptop is at
+# (4, 2). Walls are read off the apartment floor plan (bedroom 12'10" x 17',
+# living room 15'8" x 13'5"); they are drawn and used for the "occluded" stat
+# only, the link itself comes from the recordings.
+
+arena_m: 12.0
+altitude_m: 1.2           # the ESP32 was carried at chest height
+
+radio:
+  mode: trace             # link from recordings (offload/traces.py), not the q formula
+  spot_offset: [4.0, 2.0]
+  base_xy: [4.0, 2.0]     # laptop hotspot on the desk
+  walls:
+    - [0.94, 1.06, 1.82, 7.10]    # bedroom west
+    - [1.00, 4.91, 1.76, 1.88]    # bedroom north
+    - [4.85, 4.97, 1.82, 5.00]    # bedroom | bathroom
+    - [4.91, 6.64, 4.67, 4.79]    # bathroom south
+    - [6.58, 6.70, 1.82, 5.00]    # bathroom | kitchen
+    - [2.82, 4.90, 5.49, 5.61]    # bedroom south (to hallway bathroom)
+    - [2.76, 2.88, 5.55, 7.37]    # hallway bathroom west
+    - [1.00, 2.82, 7.04, 7.16]    # bedroom south-west
+    - [4.91, 11.55, 1.12, 1.24]   # kitchen north (main door side)
+    - [11.49, 11.61, 1.18, 6.64]  # kitchen east
+    - [11.31, 11.43, 6.64, 10.37] # living room east
+    - [6.76, 6.88, 6.64, 10.37]   # living room west
+    - [6.82, 11.37, 10.31, 10.43] # living room | patio (glass door)
+  interference_zones: []
+
+# The route the user walked in the flight recording (loop 1), as a closed loop.
+patrol:
+  waypoints: [[4.0, 2.0], [3.55, 4.27], [2.09, 6.09], [5.09, 5.46], [3.55, 4.27], [2.09, 3.27], [3.55, 4.27],
+              [5.09, 5.46], [7.27, 5.55], [9.18, 5.46], [11.0, 4.09], [11.0, 1.73], [9.18, 5.46], [10.27, 9.0],
+              [9.91, 11.18], [10.27, 9.0], [7.73, 8.0], [7.27, 5.55], [8.09, 1.36], [7.27, 5.55], [5.09, 5.46]]
+  speed_mps: [0.3, 1.0]
+  lateral_jitter_m: 0.25
+
+congestion:
+  p_start: 0.0            # real recordings carry their own slow spells

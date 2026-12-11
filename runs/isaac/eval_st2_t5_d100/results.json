@@ -1,0 +1,287 @@
+{
+ "best_rule": "probe_rule",
+ "best_rule_nomap": "probe_rule",
+ "set": {
+  "layout": "apartment",
+  "team_size": 5,
+  "episode": {
+   "deadline_ms": 100
+  },
+  "stations": {
+   "xy": [
+    [
+     4.0,
+     2.0
+    ],
+    [
+     9.5,
+     8.0
+    ]
+   ]
+  }
+ },
+ "rules": {
+  "threshold": [
+   0.0,
+   0.05
+  ],
+  "probe": [
+   0.125,
+   1.0,
+   12.0
+  ],
+  "map_probe": [
+   0.125,
+   1.0,
+   12.0
+  ],
+  "rssi": -63.00000000000001,
+  "rssi_team": [
+   -64.0,
+   0.5
+  ],
+  "round_robin": -83.0
+ },
+ "results": {
+  "always_onboard": {
+   "deadline_hit_rate": 1.0,
+   "on_time_success": 0.7501065476190476,
+   "offload_rate": 0.0,
+   "mean_reward": 0.7501065476190476,
+   "reward_occluded": 0.7500730752944946,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": -0.10654524713754654,
+   "ci95_probe": 0.0011815341607516686,
+   "minus_best": -0.10654524713754654,
+   "ci95_best": 0.0011815341607516686,
+   "minus_best_nomap": -0.10654524713754654,
+   "ci95_best_nomap": 0.0011815341607516686
+  },
+  "always_offload": {
+   "deadline_hit_rate": 0.8235089285714285,
+   "on_time_success": 0.7823404761904762,
+   "offload_rate": 1.0,
+   "mean_reward": 0.6058494047619047,
+   "reward_occluded": 0.5722140073776245,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": -0.2508023977279663,
+   "ci95_probe": 0.004094358540375042,
+   "minus_best": -0.2508023977279663,
+   "ci95_best": 0.004094358540375042,
+   "minus_best_nomap": -0.2508023977279663,
+   "ci95_best_nomap": 0.004094358540375042
+  },
+  "threshold": {
+   "deadline_hit_rate": 0.9000220238095238,
+   "on_time_success": 0.8175946428571429,
+   "offload_rate": 0.8130654761904762,
+   "mean_reward": 0.7176166666666667,
+   "reward_occluded": 0.6944807171821594,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": -0.13903512060642242,
+   "ci95_probe": 0.002245935565329996,
+   "minus_best": -0.13903512060642242,
+   "ci95_best": 0.002245935565329996,
+   "minus_best_nomap": -0.13903512060642242,
+   "ci95_best_nomap": 0.002245935565329996
+  },
+  "probe_rule": {
+   "deadline_hit_rate": 0.9782297619047619,
+   "on_time_success": 0.8784220238095238,
+   "offload_rate": 0.7452988095238096,
+   "mean_reward": 0.8566517857142857,
+   "reward_occluded": 0.8464971780776978,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.0,
+   "ci95_probe": 0.0,
+   "minus_best": 0.0,
+   "ci95_best": 0.0,
+   "minus_best_nomap": 0.0,
+   "ci95_best_nomap": 0.0
+  },
+  "map_rule": {
+   "deadline_hit_rate": 0.9782297619047619,
+   "on_time_success": 0.8784220238095238,
+   "offload_rate": 0.7452988095238096,
+   "mean_reward": 0.8566517857142857,
+   "reward_occluded": 0.8464971780776978,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.0,
+   "ci95_probe": 0.0,
+   "minus_best": 0.0,
+   "ci95_best": 0.0,
+   "minus_best_nomap": 0.0,
+   "ci95_best_nomap": 0.0
+  },
+  "rssi_rule": {
+   "deadline_hit_rate": 0.9780095238095238,
+   "on_time_success": 0.8484154761904762,
+   "offload_rate": 0.5964636904761905,
+   "mean_reward": 0.826425,
+   "reward_occluded": 0.8205963373184204,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": -0.03022678568959236,
+   "ci95_probe": 0.0011186109911145638,
+   "minus_best": -0.03022678568959236,
+   "ci95_best": 0.0011186109911145638,
+   "minus_best_nomap": -0.03022678568959236,
+   "ci95_best_nomap": 0.0011186109911145638
+  },
+  "rssi_team_rule": {
+   "deadline_hit_rate": 0.9862815476190476,
+   "on_time_success": 0.8676970238095238,
+   "offload_rate": 0.6533095238095238,
+   "mean_reward": 0.8539785714285715,
+   "reward_occluded": 0.8463643789291382,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": -0.0026732131373137236,
+   "ci95_probe": 0.0009819971369529462,
+   "minus_best": -0.0026732131373137236,
+   "ci95_best": 0.0009819971369529462,
+   "minus_best_nomap": -0.0026732131373137236,
+   "ci95_best_nomap": 0.0009819971369529462
+  },
+  "round_robin_rule": {
+   "deadline_hit_rate": 0.9996071428571428,
+   "on_time_success": 0.7896958333333334,
+   "offload_rate": 0.19997440476190476,
+   "mean_reward": 0.7893029761904762,
+   "reward_occluded": 0.7894015312194824,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": -0.06734880059957504,
+   "ci95_probe": 0.0011700336606005651,
+   "minus_best": -0.06734880059957504,
+   "ci95_best": 0.0011700336606005651,
+   "minus_best_nomap": -0.06734880059957504,
+   "ci95_best_nomap": 0.0011700336606005651
+  },
+  "ppo_link_rssi_team_s0": {
+   "deadline_hit_rate": 0.9795815476190476,
+   "on_time_success": 0.8912940476190476,
+   "offload_rate": 0.8034863095238095,
+   "mean_reward": 0.8708755952380952,
+   "reward_occluded": 0.8627158403396606,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.014223810285329819,
+   "ci95_probe": 0.0007770885675320252,
+   "minus_best": 0.014223810285329819,
+   "ci95_best": 0.0007770885675320252,
+   "minus_best_nomap": 0.014223810285329819,
+   "ci95_best_nomap": 0.0007770885675320252
+  },
+  "ppo_link_rssi_team_s0_sampled": {
+   "deadline_hit_rate": 0.9757863095238095,
+   "on_time_success": 0.8886416666666667,
+   "offload_rate": 0.8084892857142857,
+   "mean_reward": 0.8644279761904762,
+   "reward_occluded": 0.8563390374183655,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.007776190992444754,
+   "ci95_probe": 0.0007904518189194333,
+   "minus_best": 0.007776190992444754,
+   "ci95_best": 0.0007904518189194333,
+   "minus_best_nomap": 0.007776190992444754,
+   "ci95_best_nomap": 0.0007904518189194333
+  },
+  "ppo_link_rssi_team_s1": {
+   "deadline_hit_rate": 0.9801952380952381,
+   "on_time_success": 0.890652380952381,
+   "offload_rate": 0.7971880952380952,
+   "mean_reward": 0.8708476190476191,
+   "reward_occluded": 0.862587034702301,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.01419583335518837,
+   "ci95_probe": 0.000778555917926252,
+   "minus_best": 0.01419583335518837,
+   "ci95_best": 0.000778555917926252,
+   "minus_best_nomap": 0.01419583335518837,
+   "ci95_best_nomap": 0.000778555917926252
+  },
+  "ppo_link_rssi_team_s1_sampled": {
+   "deadline_hit_rate": 0.9756375,
+   "on_time_success": 0.8868928571428571,
+   "offload_rate": 0.8003815476190477,
+   "mean_reward": 0.8625303571428572,
+   "reward_occluded": 0.8545060753822327,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.005878570955246687,
+   "ci95_probe": 0.000800600394537206,
+   "minus_best": 0.005878570955246687,
+   "ci95_best": 0.000800600394537206,
+   "minus_best_nomap": 0.005878570955246687,
+   "ci95_best_nomap": 0.000800600394537206
+  },
+  "ppo_link_rssi_team_s2": {
+   "deadline_hit_rate": 0.978822619047619,
+   "on_time_success": 0.8908369047619048,
+   "offload_rate": 0.8047321428571429,
+   "mean_reward": 0.8696595238095238,
+   "reward_occluded": 0.8616353869438171,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.013007738627493382,
+   "ci95_probe": 0.0007951105253337538,
+   "minus_best": 0.013007738627493382,
+   "ci95_best": 0.0007951105253337538,
+   "minus_best_nomap": 0.013007738627493382,
+   "ci95_best_nomap": 0.0007951105253337538
+  },
+  "ppo_link_rssi_team_s2_sampled": {
+   "deadline_hit_rate": 0.9733041666666666,
+   "on_time_success": 0.8863375,
+   "offload_rate": 0.8090160714285715,
+   "mean_reward": 0.8596416666666666,
+   "reward_occluded": 0.8518518805503845,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.0029898816719651222,
+   "ci95_probe": 0.0008279520459824233,
+   "minus_best": 0.0029898816719651222,
+   "ci95_best": 0.0008279520459824233,
+   "minus_best_nomap": 0.0029898816719651222,
+   "ci95_best_nomap": 0.0008279520459824233
+  },
+  "oracle": {
+   "deadline_hit_rate": 1.0,
+   "on_time_success": 0.9246970238095238,
+   "offload_rate": 0.8727619047619047,
+   "mean_reward": 0.9246970238095238,
+   "reward_occluded": 0.923363208770752,
+   "reward_congested": 0.0,
+   "reward_in_zone": 0.0,
+   "time_in_zone": 0.0,
+   "minus_probe": 0.0680452436208725,
+   "ci95_probe": 0.0013593338662973029,
+   "minus_best": 0.0680452436208725,
+   "ci95_best": 0.0013593338662973029,
+   "minus_best_nomap": 0.0680452436208725,
+   "ci95_best_nomap": 0.0013593338662973029
+  }
+ }
+}

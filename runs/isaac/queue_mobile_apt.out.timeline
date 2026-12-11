@@ -1,0 +1,41 @@
+/dev/nvme0n1p5   87G   80G  3.5G  96% /
+18:54:10 train mapt_static_t5_link_rssi_team_s0
+18:55:48 train mapt_static_t5_link_rssi_team_s1
+18:57:23 train mapt_static_t5_link_rssi_team_s2
+18:58:57 train mapt_route_t5_link_rssi_team_s0
+19:00:33 train mapt_route_t5_link_rssi_team_s1
+19:02:09 train mapt_route_t5_link_rssi_team_s2
+19:03:44 eval eval_mapt_static_t5
+19:08:46 eval eval_mapt_route_t5
+19:13:51 train station mapt_station_t5_s0
+19:15:33 train mapt_stppo_t5_link_rssi_team_s0
+19:17:12 eval eval_mapt_stppo_t5_s0
+19:21:00 train station mapt_station_t5_s1
+19:22:43 train mapt_stppo_t5_link_rssi_team_s1
+19:24:23 eval eval_mapt_stppo_t5_s1
+19:28:10 train station mapt_station_t5_s2
+19:29:52 train mapt_stppo_t5_link_rssi_team_s2
+19:31:32 eval eval_mapt_stppo_t5_s2
+19:35:22 train mapt_static_t3_link_rssi_team_s0
+19:36:57 train mapt_static_t3_link_rssi_team_s1
+19:38:31 train mapt_static_t3_link_rssi_team_s2
+19:40:06 train mapt_route_t3_link_rssi_team_s0
+19:41:42 train mapt_route_t3_link_rssi_team_s1
+19:43:17 train mapt_route_t3_link_rssi_team_s2
+19:44:53 eval eval_mapt_static_t3
+19:49:23 eval eval_mapt_route_t3
+19:53:56 train station mapt_station_t3_s0
+19:55:39 train mapt_stppo_t3_link_rssi_team_s0
+19:57:19 eval eval_mapt_stppo_t3_s0
+20:00:37 train station mapt_station_t3_s1
+20:02:20 train mapt_stppo_t3_link_rssi_team_s1
+20:04:00 eval eval_mapt_stppo_t3_s1
+20:07:19 train station mapt_station_t3_s2
+20:09:01 train mapt_stppo_t3_link_rssi_team_s2
+20:10:41 eval eval_mapt_stppo_t3_s2
+20:13:59 ===== training + evals done
+20:13:59 record runs/videos/data/mapt_static.npz
+20:14:33 record runs/videos/data/mapt_route.npz
+20:15:08 record runs/videos/data/mapt_ppo.npz
+20:16:48 ===== all done
+/dev/nvme0n1p5   87G   80G  3.4G  96% /

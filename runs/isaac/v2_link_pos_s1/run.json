@@ -1,0 +1,177 @@
+{
+ "args": {
+  "obs": "link_pos",
+  "num_envs": 512,
+  "timesteps": 10000,
+  "seed": 1,
+  "name": "v2_link_pos_s1",
+  "entropy": 0.05,
+  "set": "{}"
+ },
+ "n_obs": 10,
+ "params": {
+  "episode": {
+   "steps": 200,
+   "deadline_ms": 100
+  },
+  "onboard": {
+   "latency_mean_ms": 35,
+   "latency_std_ms": 5,
+   "accuracy": 0.75
+  },
+  "edge": {
+   "capture_encode_ms": 8,
+   "inference_ms": 12,
+   "accuracy": 0.95
+  },
+  "link": {
+   "frame_bytes": 12000,
+   "packet_bytes": 1000,
+   "bandwidth_max_mbps": 4.0,
+   "bandwidth_exponent": 1.5,
+   "bandwidth_min_mbps": 0.05,
+   "rtt_min_ms": 4,
+   "rtt_extra_ms": 60,
+   "loss_max": 0.35,
+   "loss_exponent": 2.0,
+   "jitter_sigma": 0.25,
+   "retx_timeout_ms": 20,
+   "max_retries": 1
+  },
+  "congestion": {
+   "p_start": 0.02,
+   "p_end": 0.1,
+   "bandwidth_factor": 0.3,
+   "ping_extra_ms": 0.0
+  },
+  "scenarios": {
+   "good": {
+    "q_mean": 0.9,
+    "q_std": 0.05
+   },
+   "degrading": {
+    "q_start": 1.0,
+    "q_end": 0.05,
+    "noise": 0.05
+   },
+   "intermittent": {
+    "q_good": 0.9,
+    "q_bad": 0.15,
+    "p_good_to_bad": 0.03,
+    "p_bad_to_good": 0.15,
+    "noise": 0.05
+   },
+   "random_walk": {
+    "step_std": 0.04
+   },
+   "constant": {
+    "noise": 0.03
+   },
+   "train_mix": [
+    "good",
+    "degrading",
+    "intermittent",
+    "random_walk"
+   ]
+  },
+  "randomize": {},
+  "reward": {
+   "hit_correct": 1.0,
+   "hit_wrong": 0.0,
+   "miss": -1.0
+  },
+  "observation": {
+   "ewma_alpha": 0.3,
+   "frame_stack": 1
+  },
+  "train": {
+   "total_timesteps": 300000,
+   "n_envs": 8,
+   "seed": 0,
+   "ppo": {
+    "learning_rate": 0.0003,
+    "n_steps": 512,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 0.95,
+    "ent_coef": 0.01
+   }
+  },
+  "eval": {
+   "episodes_per_point": 20,
+   "q_levels": 20,
+   "episodes_per_scenario": 50,
+   "seed": 1000
+  },
+  "arena_m": 30.0,
+  "altitude_m": 1.0,
+  "radio": {
+   "base_xy": [
+    1.0,
+    15.0
+   ],
+   "range_m": 45.0,
+   "exponent": 1.5,
+   "wall_factor": 0.55,
+   "noise": 0.03,
+   "walls": [
+    [
+     10.0,
+     11.0,
+     4.0,
+     13.0
+    ],
+    [
+     18.0,
+     19.0,
+     17.0,
+     27.0
+    ],
+    [
+     22.0,
+     26.0,
+     6.0,
+     10.0
+    ]
+   ]
+  },
+  "patrol": {
+   "waypoints": [
+    [
+     4,
+     15
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     28,
+     3
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     15,
+     28
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   "speed_mps": [
+    1.0,
+    2.0
+   ],
+   "lateral_jitter_m": 0.8
+  },
+  "obs_mode": "link_pos"
+ }
+}

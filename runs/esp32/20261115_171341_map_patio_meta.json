@@ -1,0 +1,23 @@
+{
+ "name": "map_patio",
+ "note": "laptop on desk, patio test",
+ "start": 1794784421.2963312,
+ "hotspot": {
+  "ssid": "abhijeet",
+  "channel": 11,
+  "mode": "AP"
+ },
+ "labels": [
+  {
+   "time": 1794785021.8743086,
+   "label": "Outside_patio",
+   "source": "phone"
+  },
+  {
+   "time": 1794785033.7544305,
+   "label": "Outside_patio",
+   "source": "phone"
+  }
+ ],
+ "end": 1794785184.7946827
+}

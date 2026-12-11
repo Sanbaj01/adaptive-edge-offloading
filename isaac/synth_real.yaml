@@ -1,0 +1,25 @@
+# Generated worlds restricted to what the ESP32 recordings actually showed:
+# only "slow" (like the patio) and "good" areas, no hidden / bursty / dead
+# areas and no network-wide slow spells, apartment-sized worlds.
+# Selected with --set '{"layout": "synth_real"}'; merged over isaac/config.yaml.
+
+arena_m: 12.0
+altitude_m: 1.2
+pos_relative: true
+
+radio:
+  mode: synth
+  base_xy: [0.0, 0.0]
+  walls: []
+  interference_zones: []
+  kinds: [slow, good]
+  congestion_prob: 0.0
+  size_m: [8.0, 16.0]
+
+patrol:
+  waypoints: [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5], [0.2, 0.8]]
+  speed_mps: [0.3, 1.5]
+  lateral_jitter_m: 0.0
+
+congestion:
+  p_start: 0.0

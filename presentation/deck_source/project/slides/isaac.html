@@ -1,0 +1,17 @@
+<section id="isaac" class="alt">
+<p class="eyebrow">Stage 2 · Isaac Lab arena</p>
+<h2>Learning wins when WiFi depends on place</h2>
+<table class="tbl">
+<tr><th style="width:8%">Round</th><th style="width:44%">Setting</th><th style="width:16%">Best rule</th><th style="width:18%">PPO</th><th style="width:14%">Oracle</th></tr>
+<tr><td>1</td><td>Walls + hidden slow-downs</td><td>0.768</td><td>0.762–0.768</td><td>0.809</td></tr>
+<tr><td>2</td><td>+ 3 interference zones (ping normal)</td><td>0.758</td><td>0.750, all onboard</td><td>0.789</td></tr>
+<tr><td>3</td><td>Zones only, PPO gets raw x, y</td><td>0.762</td><td>0.750–0.758</td><td>0.796</td></tr>
+<tr style="background:#D6EDE1"><td>4</td><td>Zones only, x, y as Fourier “waves”</td><td>0.762</td><td>0.792 (3/3 runs)</td><td>0.796</td></tr>
+</table>
+<div style="display:flex;gap:48px;align-items:flex-start">
+<p class="big" style="font-family:'Space Grotesk',Arial,sans-serif;font-size:96px;font-weight:700;color:var(--ppo);line-height:1">+0.030</p>
+<p class="small" style="flex:1">First clear win: 88% of the rule-to-oracle gap closed, over rules that only knew the zones. Later stress tests (slide 15): a rule given the full map does slightly better, and a moved zone breaks PPO.</p>
+</div>
+<p class="pg">7</p>
+<aside>Stage 2 used Isaac Lab: a simulated Crazyflie flies a patrol in a 30 by 30 metre arena, and WiFi depends on distance and walls. Round 1: a tie, because walls also slow the ping, so the ping reveals them. Then we added interference zones where photos crawl but the ping looks normal; only memory of where they are can help. With slow-downs still on, everyone stayed onboard, which a separate check confirmed was correct. With raw x and y, the small network couldn’t carve out the small zones. Then we encoded position as sine and cosine waves at several scales, Fourier features. PPO scored 0.792 on all three runs, versus 0.762 for the best rule and 0.796 for the oracle: plus 0.030. We later stress-tested this win; slide 15 shows how it held up.</aside>
+</section>

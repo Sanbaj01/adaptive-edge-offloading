@@ -1,0 +1,87 @@
+# Stage 1 configuration. All times are in milliseconds.
+#
+# Every value marked PLACEHOLDER is a guess. Replace it with a measurement from
+# the real Crazyflie + AI deck + edge server, then retrain. The policy is only
+# as realistic as these numbers.
+
+episode:
+  steps: 200            # 20 s at 10 Hz
+  deadline_ms: 100      # PLACEHOLDER: confirm the real Crazyflie control rate
+
+onboard:
+  latency_mean_ms: 35   # PLACEHOLDER: tiny classifier on the AI deck (GAP8)
+  latency_std_ms: 5     # PLACEHOLDER
+  accuracy: 0.75        # PLACEHOLDER: measure on sim-rendered frames
+
+edge:
+  capture_encode_ms: 8  # PLACEHOLDER: grab + JPEG-encode on the AI deck
+  inference_ms: 12      # PLACEHOLDER: ResNet / small YOLO on the GPU
+  accuracy: 0.95        # PLACEHOLDER: measure on sim-rendered frames
+
+# Link model. q in [0, 1] is link quality (1 = best). Lower q means less
+# bandwidth, more queueing delay and more packet loss.
+link:
+  frame_bytes: 12000          # PLACEHOLDER: compressed 324x324 grayscale frame
+  packet_bytes: 1000          # UDP payload per packet
+  bandwidth_max_mbps: 4.0     # PLACEHOLDER: effective AI deck WiFi throughput at q=1
+  bandwidth_exponent: 1.5     # bandwidth = max * q^exponent
+  bandwidth_min_mbps: 0.05
+  rtt_min_ms: 4               # PLACEHOLDER: round trip at q=1
+  rtt_extra_ms: 60            # extra queueing delay at q=0; rtt = min + extra*(1-q)^2
+  loss_max: 0.35              # per-packet loss probability at q=0
+  loss_exponent: 2.0          # loss = max * (1-q)^exponent
+  jitter_sigma: 0.25          # lognormal multiplicative jitter on network time
+  retx_timeout_ms: 20         # wait before resending lost packets
+  max_retries: 1              # frame is lost if packets are still missing after this
+
+# Bandwidth drops the ping cannot see, e.g. another device streaming on the
+# same channel or interference. A ping is one tiny packet and barely notices;
+# a 12-packet frame slows down a lot. Off by default (p_start: 0); experiments
+# turn it on with --set. PLACEHOLDER: measure from real WiFi recordings.
+congestion:
+  p_start: 0.0            # chance per tick that a drop begins
+  p_end: 0.1              # chance per tick that it ends (mean length 10 ticks = 1 s)
+  bandwidth_factor: 0.3   # bandwidth multiplier during a drop
+  ping_extra_ms: 0.0      # how much the drop shows in the ping (0 = invisible)
+
+# How q evolves over an episode for each named scenario.
+scenarios:
+  good:         {q_mean: 0.9, q_std: 0.05}
+  degrading:    {q_start: 1.0, q_end: 0.05, noise: 0.05}           # flying away from the base station
+  intermittent: {q_good: 0.9, q_bad: 0.15, p_good_to_bad: 0.03,     # occlusion dropouts
+                 p_bad_to_good: 0.15, noise: 0.05}
+  random_walk:  {step_std: 0.04}
+  constant:     {noise: 0.03}                                       # used for the link-quality sweep
+  train_mix: [good, degrading, intermittent, random_walk]
+
+# Per-episode randomization of network settings during training ("domain
+# randomization"): each listed key is drawn uniformly from [low, high] at every
+# reset. Empty = off. Experiments set it with --set randomize='{...}'.
+randomize: {}
+
+reward:
+  hit_correct: 1.0      # result on time and correct
+  hit_wrong: 0.0        # result on time but wrong
+  miss: -1.0            # deadline missed (or frame lost)
+
+observation:
+  ewma_alpha: 0.3       # smoothing for the running latency and loss estimates
+  frame_stack: 1        # policy sees the last N observations (memory); 1 = current only
+
+train:
+  total_timesteps: 300000
+  n_envs: 8
+  seed: 0
+  ppo:
+    learning_rate: 0.0003
+    n_steps: 512
+    batch_size: 256
+    n_epochs: 10
+    gamma: 0.95
+    ent_coef: 0.01
+
+eval:
+  episodes_per_point: 20
+  q_levels: 20          # points in the link-quality sweep, from 0.05 to 1.0
+  episodes_per_scenario: 50
+  seed: 1000

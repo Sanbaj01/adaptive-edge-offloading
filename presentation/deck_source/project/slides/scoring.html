@@ -1,0 +1,24 @@
+<section id="scoring" class="alt">
+<p class="eyebrow">How we keep score · who competes</p>
+<h2>One number per method: average points per image</h2>
+<div style="display:flex;gap:64px">
+<div style="display:flex;flex-direction:column;gap:20px;width:560px">
+<p style="font-size:32px"><b style="color:var(--ppo)">+1</b>  on time and correct</p>
+<p style="font-size:32px"><b>  0</b>  on time, wrong</p>
+<p style="font-size:32px"><b style="color:var(--bad)">−1</b>  late or lost</p>
+<p class="small">Always onboard ≈ 0.75 (the floor).<br>Perfect WiFi, always offload ≈ 0.95 (the ceiling).<br>+0.01 = one more good answer per 100 images.</p>
+</div>
+<table class="tbl" style="flex:1">
+<tr><th style="width:36%">Method</th><th>How it decides</th></tr>
+<tr><td>Always onboard / offload</td><td>Never / always offloads</td></tr>
+<tr><td>Ping rule</td><td>Offload if the last ping was fast</td></tr>
+<tr><td>Probe rule</td><td>Ping fine AND last offload was fast; back off after a slow one</td></tr>
+<tr><td>RSSI · map rules</td><td>Signal strong enough · never at known bad spots</td></tr>
+<tr><td>PPO (learner)</td><td>64-64 neural network trained by trial and error</td></tr>
+<tr><td>Oracle (cheater)</td><td>Sees the true WiFi: best possible score</td></tr>
+</table>
+</div>
+<p class="small">Fair testing: rules tuned and PPO trained on different random flights than the test; every method sees the same flights; 3 PPO training runs; paired 95% confidence intervals.</p>
+<p class="pg">4</p>
+<aside>Scoring: plus one for a correct answer on time, zero for a wrong one on time, minus one for late or lost, because a late answer is dangerous. We report the average per image. Always thinking onboard gives about 0.75, the floor. Perfect WiFi would give about 0.95, the ceiling. The contestants: two trivial baselines; a ping rule; the probe rule, which also watches how long the last offload took and backs off after a slow one, our strongest hand-written rule; later an RSSI rule and a map rule; PPO, the reinforcement learner; and an oracle that cheats by seeing the true WiFi, so we know the upper bound. Because many differences are small, we keep tuning and testing data separate, compare everyone on the same flights, train PPO three times, and use paired confidence intervals.</aside>
+</section>

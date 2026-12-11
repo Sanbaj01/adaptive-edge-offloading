@@ -1,0 +1,20 @@
+<section id="accuracy">
+<p class="eyebrow">Checking our biggest guess</p>
+<h2>The onboard model is far better than we assumed</h2>
+<div style="display:flex;gap:64px;align-items:flex-start">
+<table class="tbl" style="width:980px">
+<tr><th style="width:52%">Accuracy on new rendered frames</th><th>Normal scenes</th><th>Hard scenes</th></tr>
+<tr><td>Guess the most common answer</td><td>60.2%</td><td>42.6%</td></tr>
+<tr><td>Onboard-sized model</td><td>93.4%</td><td>84.6%</td></tr>
+<tr><td>Edge model</td><td>95.4%</td><td>89.5%</td></tr>
+<tr style="background:#ECE9E0"><td>Gap (edge − onboard)</td><td>2.0 points</td><td>4.9 points</td></tr>
+</table>
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<p class="big" style="font-family:'Space Grotesk',Arial,sans-serif;font-size:96px;font-weight:700;color:var(--onboard);line-height:1">2–5</p>
+<p class="small">points of real accuracy gap, not the 20 we assumed (75% vs 95%).</p>
+</div>
+</div>
+<p class="lead">With these numbers the stakes shrink: always-onboard is only 0.006 below the best rule, and PPO ≈ the tuned RSSI rule (+0.001 to +0.003 on the normal real walk).</p>
+<p class="pg">14</p>
+<aside>Everything so far assumed the onboard model is 75 percent accurate and the edge model 95. That gap is what makes offloading worth the risk, so we measured it. Isaac Lab’s camera renderer crashed with our graphics driver, so we wrote a simple GPU renderer, made thousands of grey-scale frames labelled none, left, centre or right, and trained an onboard-sized and an edge-sized model. The onboard-sized model got 93.4 percent on normal scenes, the edge model 95.4: a 2-point gap, 5 on hard scenes. Rerunning with these accuracies, always thinking onboard is only 0.006 below the best rule, and PPO and the tuned rule are practically tied. Lesson: measure the accuracy gap before optimising offloading.</aside>
+</section>

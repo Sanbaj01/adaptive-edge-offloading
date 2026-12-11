@@ -1,0 +1,30 @@
+=== recorded flight, deadline 60 ms: 20 seeds x 3 loops, mean reward per tick ===
+reference = best rule: rssi_rule[apt] (> -77 dBm)
+method                                                  reward  offload   vs reference (95% CI)
+always_onboard                                          0.7505    0.0%   -0.1162 ± 0.0047
+always_offload                                          0.7326  100.0%   -0.1340 ± 0.0073
+probe_rule[apt]                                         0.8387   80.9%   -0.0280 ± 0.0008
+rssi_rule[apt] (> -77 dBm)                              0.8667   78.8%   +0.0000 ± 0.0000
+map_rule[apt]                                           0.8570   65.7%   -0.0097 ± 0.0018
+probe_rule[synth]                                       0.8451   55.6%   -0.0216 ± 0.0029
+rssi_rule[synth] (> -63 dBm)                            0.8008   25.2%   -0.0658 ± 0.0034
+map_rule[synth]                                         0.8579   69.1%   -0.0088 ± 0.0021
+ppo_synth_link_s0                                       0.7677    9.2%   -0.0990 ± 0.0048
+ppo_synth_link_s1                                       0.7677    9.2%   -0.0990 ± 0.0048
+ppo_synth_link_s2                                       0.7677    9.2%   -0.0990 ± 0.0048
+ppo_synth_link_rssi_s0                                  0.8477   53.4%   -0.0190 ± 0.0047
+ppo_synth_link_rssi_s1                                  0.8402   48.0%   -0.0265 ± 0.0060
+ppo_synth_link_rssi_s2                                  0.8404   47.9%   -0.0262 ± 0.0060
+ppo_synth_link_posenc_s0                                0.7675    9.3%   -0.0992 ± 0.0049
+ppo_synth_link_posenc_s1                                0.8158   34.3%   -0.0509 ± 0.0046
+ppo_synth_link_posenc_s2                                0.8186   35.4%   -0.0481 ± 0.0046
+ppo_synth_link_rssi_posenc_s0                           0.8260   39.6%   -0.0407 ± 0.0052
+ppo_synth_link_rssi_posenc_s1                           0.8279   40.4%   -0.0388 ± 0.0068
+ppo_synth_link_rssi_posenc_s2                           0.8267   39.5%   -0.0399 ± 0.0055
+ppo_apt_link_rssi_s0                                    0.8706   74.3%   +0.0039 ± 0.0011
+ppo_apt_link_rssi_s1                                    0.8715   75.8%   +0.0048 ± 0.0008
+ppo_apt_link_rssi_s2                                    0.8715   75.0%   +0.0048 ± 0.0009
+ppo_apt_link_rssi_posenc_s0                             0.8656   71.7%   -0.0011 ± 0.0013
+ppo_apt_link_rssi_posenc_s1                             0.8640   71.4%   -0.0027 ± 0.0014
+ppo_apt_link_rssi_posenc_s2                             0.8657   71.2%   -0.0010 ± 0.0016
+hindsight_oracle                                        0.9277   88.9%   +0.0610 ± 0.0034

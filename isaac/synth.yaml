@@ -1,0 +1,22 @@
+# Generated worlds: every drone gets its own random world each episode, with the
+# WiFi link generated from the statistics fitted to the ESP32 recordings
+# (offload/synth_link.py, batched in isaac/link_torch.py SynthRadio).
+# Selected with --set '{"layout": "synth"}'; merged over isaac/config.yaml.
+
+arena_m: 12.0             # position normaliser only (worlds are 8-25 m); same as offload/trace_env.py
+altitude_m: 1.2
+pos_relative: true        # position relative to the base station: the same meaning in every world
+
+radio:
+  mode: synth
+  base_xy: [0.0, 0.0]     # visual only; each world has its own base
+  walls: []               # walls are per world and not drawn
+  interference_zones: []
+
+patrol:
+  waypoints: [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5], [0.2, 0.8]]   # 6 per loop; replaced per drone
+  speed_mps: [0.3, 1.5]
+  lateral_jitter_m: 0.0
+
+congestion:
+  p_start: 0.0            # slow spells come from the world model

@@ -1,0 +1,17 @@
+=== recorded flight, deadline 100 ms: 20 seeds x 3 loops, teams of 3 sharing one edge server, mean reward per tick ===
+reference = best rule: rssi_rule[team] (> -73 dBm)
+method                                                       reward  offload   vs reference (95% CI)
+always_onboard                                               0.9340    0.0%   -0.0092 ± 0.0004
+always_offload                                               0.7419  100.0%   -0.2013 ± 0.0082
+probe_rule[team]                                             0.9350   46.9%   -0.0082 ± 0.0005
+rssi_rule[team] (> -73 dBm)                                  0.9432   61.0%   +0.0000 ± 0.0000
+map_rule[team]                                               0.9411   48.2%   -0.0021 ± 0.0004
+rssi_team_rule[team] (> -70 dBm, mates <= 0.5)               0.9422   41.6%   -0.0010 ± 0.0003
+round_robin[team] (> -80 dBm)                                0.9389   29.2%   -0.0043 ± 0.0004
+ppo_link_rssi_s0                                             0.9440   59.3%   +0.0009 ± 0.0003
+ppo_link_rssi_s1                                             0.9442   59.0%   +0.0010 ± 0.0003
+ppo_link_rssi_s2                                             0.9440   56.0%   +0.0008 ± 0.0002
+ppo_link_rssi_team_s0                                        0.9442   59.6%   +0.0010 ± 0.0002
+ppo_link_rssi_team_s1                                        0.9439   55.3%   +0.0007 ± 0.0003
+ppo_link_rssi_team_s2                                        0.9441   57.2%   +0.0009 ± 0.0002
+hindsight_oracle                                             0.9523   91.6%   +0.0091 ± 0.0004

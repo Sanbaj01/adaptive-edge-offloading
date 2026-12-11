@@ -1,0 +1,20 @@
+| scenario     | method         |   deadline_hit_rate |   success_among_hits |   on_time_success |   offload_rate |   mean_reward |   reward_congested |
+|:-------------|:---------------|--------------------:|---------------------:|------------------:|---------------:|--------------:|-------------------:|
+| good         | ppo            |               0.975 |                0.886 |             0.864 |          0.701 |         0.838 |              0.531 |
+| good         | always_offload |               0.864 |                0.949 |             0.820 |          1.000 |         0.684 |             -0.557 |
+| good         | always_onboard |               1.000 |                0.744 |             0.744 |          0.000 |         0.744 |              0.745 |
+| good         | threshold      |               0.926 |                0.860 |             0.796 |          0.574 |         0.722 |              0.041 |
+| good         | probe_rule     |               0.975 |                0.877 |             0.855 |          0.660 |         0.830 |              0.534 |
+| good         | oracle         |               0.996 |                0.918 |             0.914 |          0.831 |         0.909 |              0.769 |
+| degrading    | ppo            |               0.990 |                0.784 |             0.776 |          0.171 |         0.767 |              0.697 |
+| degrading    | always_offload |               0.361 |                0.951 |             0.344 |          1.000 |        -0.295 |             -0.889 |
+| degrading    | always_onboard |               1.000 |                0.746 |             0.746 |          0.000 |         0.746 |              0.750 |
+| degrading    | threshold      |               0.985 |                0.767 |             0.755 |          0.119 |         0.740 |              0.601 |
+| degrading    | probe_rule     |               0.989 |                0.782 |             0.773 |          0.179 |         0.762 |              0.674 |
+| degrading    | oracle         |               0.994 |                0.797 |             0.792 |          0.236 |         0.786 |              0.764 |
+| intermittent | ppo            |               0.979 |                0.870 |             0.852 |          0.594 |         0.831 |              0.583 |
+| intermittent | always_offload |               0.732 |                0.953 |             0.698 |          1.000 |         0.431 |             -0.649 |
+| intermittent | always_onboard |               1.000 |                0.753 |             0.753 |          0.000 |         0.753 |              0.738 |
+| intermittent | threshold      |               0.956 |                0.820 |             0.784 |          0.361 |         0.740 |              0.323 |
+| intermittent | probe_rule     |               0.978 |                0.868 |             0.850 |          0.592 |         0.828 |              0.559 |
+| intermittent | oracle         |               0.996 |                0.892 |             0.889 |          0.706 |         0.885 |              0.745 |

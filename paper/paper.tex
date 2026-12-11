@@ -1,0 +1,308 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath}
+\usepackage{newtxmath}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\file}[1]{\texttt{\small #1}}
+\newcommand{\pp}[1]{$+#1$}
+\newcommand{\mm}[1]{$-#1$}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{document}
+
+\title{Adaptive Edge Offloading for Resource-Constrained Aerial Swarms}
+
+\author{\IEEEauthorblockN{Sanbaj Ansari \qquad Abhijeet Pandey}}
+
+\maketitle
+
+\begin{abstract}
+A nano drone such as the Crazyflie cannot run an accurate vision model within its control loop, so it must decide at every 100\,ms tick whether to run a small onboard model or to send the camera frame to an edge server over WiFi. We study this decision against an explicit efficiency budget: a result must be ready within 100\,ms (60\,ms in a stricter test), the onboard model must fit the memory of the drone's GAP8 processor, and at least 90\% of ticks should meet the deadline. We train PPO policies and compare them with rules that are tuned as carefully as PPO is trained, using a Gymnasium simulator, Isaac Lab, and WiFi recordings made with an ESP32 board in an apartment. On the recorded walk, offloading would have met the 100\,ms deadline on 98.0\% of ticks and the 60\,ms deadline on 89.1\%. A 246\,k-parameter onboard classifier needs 240\,KiB in 8-bit form and an estimated 30\,ms on the GAP8, while the edge model is ten times larger and would need about 1.8\,s there. In every setting where we measured it, the best tuned rule and PPO kept the deadline-hit rate between 97.9\% and 99.9\%, while always offloading fell as low as 0\%, so the budget itself does not separate the adaptive methods. What separates them is how much accuracy each one buys inside the budget. For a single drone, PPO gained at most $+0.005$ reward per tick over a tuned signal-strength rule. When three or five drones shared one access point and edge server, a PPO policy that sees its teammates' last decisions beat every tuned team rule on the recorded walk, by $+0.022$ to $+0.023$ per tick with five drones. All code, recordings, results and trained policies are released as a reproducible artifact.
+\end{abstract}
+
+\begin{IEEEkeywords}
+edge offloading, nano drones, latency budget, reinforcement learning, PPO, multi-robot systems
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+
+The Crazyflie 2.1 with the AI deck carries a small grey camera, a GAP8 processor with 512\,kB of shared L2 memory and 8\,MB of external RAM, and an ESP32 WiFi module~\cite{aideck}. Onboard networks for this class of drone exist~\cite{palossi2019}, but they are small, and a small network is less accurate than one that runs on a GPU. Sending frames to a nearby edge server avoids the compute limit. It brings a new problem: the WiFi link changes as the drone moves, and a frame sent into a weak link returns after the control loop has moved on.
+
+At each control tick the drone therefore chooses between two actions. It can run a small model on board, which is fast but less accurate, or it can offload the frame, which is more accurate if the answer returns in time. This is a small instance of the computation offloading problem studied in mobile edge computing (Section~\ref{sec:related}). Our setting adds three constraints: a hard per-tick deadline, very little memory on board, and, in the multi-drone case, a radio channel and an edge server shared by several drones.
+
+Our project plan set latency as the primary budget: a perception result must be available within 100\,ms (a 10\,Hz loop), and the adaptive policy should meet the deadline on more than 90\% of ticks even when the link degrades. We first found that the two baselines in the plan (always offload and always onboard) are easy to beat. The useful question is whether a learned policy beats a rule that is tuned to the same conditions. This paper answers that question along the efficiency axis.
+
+Our contributions are:
+\begin{itemize}
+  \item An accounting of the latency and memory budget for this decision, with the onboard and edge models sized and timed (Section~\ref{sec:budget}).
+  \item Real link measurements: an ESP32 recorder that logs ping, 12\,KB transfer time and signal strength every 100\,ms, used to measure how often offloading would meet the deadline on a recorded walk (Section~\ref{sec:latency}).
+  \item A comparison of PPO with tuned rules under the same tests, with deadline-hit rates, for one drone and for teams of three and five drones that share an edge server (Sections~\ref{sec:hits} and~\ref{sec:quality}).
+  \item A public artifact with all code, recordings, results and the final checkpoint of every run (Section~\ref{sec:artifact}).
+\end{itemize}
+
+No drone hardware was available during the project. All results come from simulation and from replays of the recorded WiFi data.
+
+%=====================================================================
+\section{Related Work}\label{sec:related}
+
+\textbf{Perception on nano drones.} Palossi et al.~\cite{palossi2019} ran a CNN for visual navigation on a GAP8-based board for the Crazyflie within a power budget of about 64\,mW. Work of this kind shows that useful perception fits on board, but only when the network is designed around the memory and compute of the processor. Our onboard models follow the same constraint, and we ask when sending the frame away is worth more than running such a model.
+
+\textbf{Computation offloading.} Mao et al.~\cite{mao2017} survey mobile edge computing, where a device decides whether to compute locally or to send its task over a wireless link to a nearby server, trading computation against communication delay and energy. Neurosurgeon~\cite{kang2017} splits a deep network between a phone and a datacenter at the level of layers and chooses the split for latency or for mobile energy. We do not split the network: our decision is binary for each frame, but it must be made again every 100\,ms as the drone moves through a changing link.
+
+\textbf{Learned offloading decisions.} Huang et al.~\cite{huang2020} use deep reinforcement learning to make binary offloading decisions online for several wireless devices served by one access point. Our team setting has a similar structure, with several drones sharing one access point and edge server. In our case each drone decides on its own from local measurements and a one-tick summary of its teammates, under a hard per-frame deadline, and we compare the learned policy with rules tuned with the same care.
+
+%=====================================================================
+\section{Problem and Efficiency Budget}\label{sec:budget}
+
+\subsection{Decision and reward}
+
+One step is one 100\,ms control tick. At each tick the policy picks \emph{onboard} or \emph{offload}. The tick earns $+1$ if the result is on time and correct, $0$ if it is on time but wrong, and $-1$ if the deadline is missed or the frame is lost. We report mean reward per tick. A gain of 0.01 per tick equals turning one wrong but on-time result into a correct one every ten seconds. Alongside reward we report the \emph{deadline-hit rate} (the share of ticks whose result is on time) and the \emph{offload rate}.
+
+\subsection{Latency budget}
+
+Table~\ref{tab:budget} lists the parts of the latency budget. Onboard inference is modelled as 35\,ms with a 5\,ms standard deviation. An offload costs 8\,ms for capture and JPEG encoding, then the network transfer, then 12\,ms of edge inference. The network part is the only one that changes during a flight, and it is the part we measured.
+
+\begin{table}[t]
+\centering\small
+\caption{Latency and memory budget. ``Assumed'' values are placeholders from the project configuration; the others were measured or estimated in this work.}
+\label{tab:budget}
+\begin{tabular}{@{}p{0.47\columnwidth}p{0.43\columnwidth}@{}}
+\toprule
+Item & Value \\
+\midrule
+Deadline per tick & 100\,ms (assumed 10\,Hz loop); 60\,ms stress test \\
+Onboard inference & 35\,ms, s.d.\ 5\,ms (assumed); 30.4\,ms estimated for our onboard model \\
+Capture and encode & 8\,ms (assumed) \\
+Frame size & 12\,KB assumed; 9.7\,KB mean JPEG measured \\
+Network transfer & recorded with the ESP32 (Section~\ref{sec:latency}) \\
+Edge inference & 12\,ms assumed; 0.57\,ms measured on a laptop GPU \\
+Onboard memory & 512\,kB L2, 8\,MB HyperRAM (GAP8~\cite{aideck}) \\
+Deadline-hit target & more than 90\% of ticks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Memory and compute of the models}\label{sec:models}
+
+To replace the planned guesses of 75\% onboard and 95\% edge accuracy, we rendered grey frames of $324\times244$ pixels with a small ray caster and labelled each with one of four classes: no obstacle within 2\,m, or the nearest obstacle on the left, centre or right. We trained two onboard CNNs on downsampled frames and one larger edge CNN on full frames after JPEG compression (quality 90). Table~\ref{tab:models} gives their size, compute and accuracy on a normal and a harder scene set (three training seeds each).
+
+\begin{table}[t]
+\centering\small
+\caption{Perception models and the offload policy. Weights are given for 8-bit and 32-bit storage. GAP8 times are estimates from the multiply-accumulate (MAC) count at an assumed 0.75\,GMAC/s; they were not measured on hardware.}
+\label{tab:models}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Tiny & Budget & Edge & Policy \\
+\midrule
+Input (pixels) & $61\times81$ & $122\times162$ & $244\times324$ & 7 values \\
+Parameters & 15{,}444 & 245{,}988 & 2{,}474{,}084 & 4{,}802 \\
+MACs per call & 1.1\,M & 22.8\,M & 1{,}373\,M & 4{,}672 \\
+Weights, int8 & 15\,KiB & 240\,KiB & 2.4\,MiB & -- \\
+Weights, fp32 & 60\,KiB & 961\,KiB & 9.4\,MiB & 19\,KiB \\
+GAP8 time (est.) & 1.5\,ms & 30.4\,ms & about 1.8\,s & $<$0.01\,ms \\
+Accuracy, normal & 91.0\% & 93.4\% & 95.4\% & -- \\
+Accuracy, hard & 80.9\% & 84.6\% & 89.5\% & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 8-bit weights of the ``budget'' model (240\,KiB) fit in the GAP8's 512\,kB L2 memory, and its estimated 30\,ms is close to the 35\,ms we had assumed. We did not check the memory needed for its activations. The edge model would need the external RAM even in 8-bit form, and at the same assumed throughput it would take about 1.8\,s per frame, eighteen times the deadline. This is why offloading is attractive at all. The accuracy gap between the budget model and the edge model, however, is only 2.0 points on normal scenes and 4.9 points on hard scenes, much smaller than the 20 points assumed in the plan. The offload policy itself is a 64--64 MLP with 4{,}802 parameters (4{,}866 with the teammate input). It adds 19\,KiB and a few thousand MACs per tick, which is negligible against the budget. The majority-class baseline scores 60.2\% and 42.6\% on the two scene sets.
+
+%=====================================================================
+\section{Methods and Testbeds}\label{sec:methods}
+
+\subsection{Methods compared}
+
+\textbf{Rules.} A \emph{ping threshold} offloads when the smoothed ping is below a tuned cutoff. A \emph{probe rule} offloads while pings look normal and the last offload was fast, and after a slow offload it waits a tuned number of ticks. A \emph{map rule} never offloads in areas known to be bad. An \emph{RSSI rule} offloads when the WiFi signal strength is above a tuned threshold. For teams we add an RSSI rule that caps how many teammates may offload, and a round-robin rule in which drones above an RSSI threshold take turns.
+
+\textbf{PPO.} A 64--64 MLP trained with PPO~\cite{schulman2017}, using Stable-Baselines3~\cite{raffin2021} in the Gymnasium~\cite{towers2024} simulator and skrl~\cite{serrano2023} in Isaac Lab~\cite{mittal2023}. The observation contains six link values scaled by the deadline (latest ping, smoothed ping, smoothed loss, last offload latency, ticks since the last offload, remaining slack). Variants add RSSI (\texttt{link\_rssi}), Fourier features of the position, or the share of teammates that offloaded on the previous tick (\texttt{link\_rssi\_team}). We report the greedy policy.
+
+\textbf{Oracle.} An upper bound that reads the true link state, or, on recorded data, the actual transfer time of the current tick.
+
+\subsection{Test protocol}
+
+Rules are tuned on episodes from seed 50{,}000 onward and tested on other seeds, so no rule is tuned on its test data. Every PPO setting is trained with three seeds and all three are reported. PPO and the rules see the same flights and the same random draws, and we report a paired 95\% confidence interval on the difference. We call a result a win only when all three seeds lead the best tuned rule by more than this interval.
+
+\subsection{Testbeds}
+
+\textbf{Stage 1} is a Gymnasium environment without physics in which a hidden link quality follows good, degrading, intermittent or random-walk patterns. Optional \emph{hidden drops} cut frame bandwidth without changing the ping, which models other traffic on the channel.
+
+\textbf{Isaac Lab} flies Crazyflie drones on scripted patrols (512 drones in parallel during training) and adds position: in an arena with walls and interference zones, in an apartment built from our floor plan, and in randomly generated worlds. Only the offload decision is learned.
+
+\textbf{ESP32 recordings.} An ESP32-WROOM-32 board, carried by a person, measured every 100\,ms a ping round trip, the time to send 12\,KB over TCP to a laptop hotspot (2.4\,GHz, channel 11), and the RSSI. We recorded each of 13 spots while standing still (the \emph{map}) and a three-loop walk through the same spots (the \emph{walk}, 8{,}745 ticks inside the loops). No recording had a lost ping, a failed transfer or a disconnect. Because a recording gives the cost of offloading at every tick whatever a policy decides, it can be replayed without a link model. We trained policies on the map recordings directly (the \emph{replay study}) and in an Isaac Lab apartment whose link at each position is replayed from the nearest mapped spot. In both cases rules and policies are tuned and trained without the walk, which serves as the test.
+
+\textbf{Teams.} Drones in a team share one access point and edge server: overlapping transfers share airtime, and the edge server handles one frame at a time. In the walk test, each teammate replays a different loop from a random start.
+
+%=====================================================================
+\section{Latency Against the Budget}\label{sec:latency}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/walk_latency_cdf.pdf}
+\caption{Offload latency (8\,ms $+$ recorded 12\,KB transfer $+$ 12\,ms) at each of the 8{,}745 ticks of the recorded walk. The vertical lines are the two deadlines.}
+\label{fig:cdf}
+\end{figure}
+
+Fig.~\ref{fig:cdf} shows what offloading would have cost at each tick of the walk. The median offload latency is 38.2\,ms, the 90th percentile 61.7\,ms and the 99th percentile 124.9\,ms. The slowest tick took 1.40\,s. Offloading at every tick would have met the 100\,ms deadline on 98.0\% of ticks and the 60\,ms deadline on 89.1\%. The tail is not spread evenly: of the 100 transfers that took longer than 100\,ms, 92 happened on the stretch between the sofa and the patio.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/esp32_map.pdf}
+\caption{Median ping and median 12\,KB transfer time at each mapped spot, with the median RSSI. The ping hardly changes while the transfer time grows almost sevenfold.}
+\label{fig:map}
+\end{figure*}
+
+Fig.~\ref{fig:map} explains why the deadline is hard to predict from the ping alone. The median ping stayed between 2.7 and 3.4\,ms at every spot, while the median transfer time grew from 11.0\,ms at the desk to 74.1\,ms on the patio. Adding the 20\,ms of fixed overhead, the median offload latency at the patio is 94.1\,ms, close to the 100\,ms deadline and well past 60\,ms. In the bedroom and living-room recording the correlation between ping and transfer time was 0.03; per tick on the walk, transfer time correlated with ping at 0.14 and with RSSI at $-0.36$. A ping is one small packet, while a frame is twelve, so the ping misses most of the bandwidth loss. This is the effect we had only modelled before as hidden drops.
+
+%=====================================================================
+\section{Deadline-Hit Rate Against the Target}\label{sec:hits}
+
+Table~\ref{tab:hits} compares the deadline-hit rate of the methods with the 90\% target, together with the offload rate and the mean reward. For the walk tests we added a counter to the replay; the replayed rewards were identical to the original results.
+
+\begin{table*}[t]
+\centering\small
+\caption{Deadline-hit rate (hit), offload rate (off) and mean reward per tick (rwd). ``Best rule'' is the best tuned rule for that setting. Stage 1 is the degrading link pattern, one PPO seed. Walk rows are the recorded walk, 20 seeds $\times$ 3 loops; PPO gives the range over three seeds (with the teammate input for teams). Values below the 90\% target are in bold.}
+\label{tab:hits}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ll ccc l ccc ccc ccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Always offload} & & \multicolumn{3}{c}{Best rule} & \multicolumn{3}{c}{PPO} & \multicolumn{3}{c}{Oracle} \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(l){13-15}
+Setting & Deadline & hit & off & rwd & Best rule & hit & off & rwd & hit & off & rwd & hit & off & rwd \\
+\midrule
+Stage 1, clean link & 100\,ms & \textbf{42.5\%} & 100\% & $-0.174$ & probe & 98.4\% & 31\% & 0.782 & 99.1\% & 28\% & 0.789 & 99.3\% & 29\% & 0.795 \\
+Stage 1, medium drops & 100\,ms & \textbf{36.1\%} & 100\% & $-0.295$ & probe & 98.9\% & 18\% & 0.762 & 99.0\% & 17\% & 0.767 & 99.4\% & 24\% & 0.786 \\
+Walk, 1 drone & 60\,ms & \textbf{88.9\%} & 100\% & 0.733 & RSSI & 97.9\% & 79\% & 0.867 & 98.4--98.5\% & 74--76\% & 0.871--0.872 & 100\% & 89\% & 0.928 \\
+Walk, team of 3 & 100\,ms & \textbf{70.1\%} & 100\% & 0.367 & RSSI$+$team & 98.9\% & 59\% & 0.846 & 98.4--98.7\% & 64--66\% & 0.850--0.854 & 100\% & 77\% & 0.905 \\
+Walk, team of 3 & 60\,ms & \textbf{20.2\%} & 100\% & $-0.607$ & round robin & 99.6\% & 23\% & 0.789 & 99.7\% & 25--26\% & 0.795--0.796 & 100\% & 45\% & 0.839 \\
+Walk, team of 5 & 100\,ms & \textbf{28.8\%} & 100\% & $-0.438$ & map & 98.8\% & 35\% & 0.797 & 99.4\% & 40--41\% & 0.819 & 100\% & 56\% & 0.862 \\
+Walk, team of 5 & 60\,ms & \textbf{0.0\%} & 100\% & $-1.000$ & round robin & 99.6\% & 16\% & 0.773 & 99.8--99.9\% & 10--15\% & 0.768--0.777 & 100\% & 33\% & 0.816 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Three things stand out. First, always offloading fails the target in every setting, even for a single drone on the walk at 60\,ms (88.9\%). When drones share the channel it collapses: with five drones at 60\,ms no offloaded frame arrives in time. Second, the best rule and PPO stay between 97.9\% and 99.9\% in every row, well above the target. They meet the deadline by offloading less in the bad places. All misses come from offloads: always onboard met the deadline on every tick of these tests. Third, the methods differ in how much they offload within the budget. On the five-drone walk at 100\,ms, PPO offloads 40--41\% of the time against the map rule's 35\%, keeps a higher hit rate (99.4\% against 98.8\%), and earns $+0.022$ to $+0.023$ reward per tick more. On the walk, the oracle shows the remaining room: it offloads more than any method (33--89\% of ticks) and never misses.
+
+A rule can also fail the target when the network changes under it. In Stage 1 with strong hidden drops, the ping threshold reached only 89.6\% in the intermittent pattern, because it keeps offloading into drops the ping does not show. The probe rule (96.1\%) and PPO (99.5\%, mostly by staying on board) did not.
+
+The plan also set a second target: on-time success within 10\% of the accuracy of offloading without a deadline (95\%). No method met it on the degrading link in Stage 1 with a clean link, not even the oracle (80.2\% on-time success), because the link there is too poor for offloading during much of the episode. On the good and intermittent patterns, PPO reached 94.1\% and 91.1\% (clean link).
+
+%=====================================================================
+\section{Decision Quality Within the Budget}\label{sec:quality}
+
+Since all adaptive methods meet the deadline target, the comparison that matters is reward. Fig.~\ref{fig:summary} and Table~\ref{tab:quality} summarise PPO minus the best tuned rule in the main comparisons.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/summary_margins.pdf}
+\caption{PPO minus the best tuned rule, reward per tick, three seeds per row. Filled dots were tested on the recorded walk; open dots only in simulation.}
+\label{fig:summary}
+\end{figure*}
+
+\begin{table}[t]
+\centering\small
+\caption{PPO minus the best tuned rule (reward per tick, three seeds). ``Walk'' is the recorded walk; the rest are simulation.}
+\label{tab:quality}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.60\columnwidth}r@{}}
+\toprule
+Setting & PPO $-$ best rule \\
+\midrule
+Stage 1, 14 networks, re-tuned rule & 1 win, 6 losses \\
+Arena, learned zone map (Fourier position) & $+0.029$ to $+0.030$ \\
+\quad same, against a rule given the full map & $-0.003$ \\
+\quad same, after one zone moved & $-0.080$ to $-0.081$ \\
+Walk, 1 drone, 60\,ms, RSSI input & $+0.004$ to $+0.005$ \\
+Walk, 1 drone, 100\,ms, RSSI input & $+0.001$ to $+0.002$ \\
+Generated worlds, held out, 60\,ms & $+0.018$ to $+0.022$ \\
+\quad same policies on the walk & $-0.019$ to $-0.027$ \\
+Walk, team of 3, 100\,ms & $+0.004$ to $+0.008$ \\
+Walk, team of 3, 60\,ms & $+0.006$ to $+0.007$ \\
+Walk, team of 5, 100\,ms & $+0.022$ to $+0.023$ \\
+Walk, team of 5, 60\,ms & $-0.005$, $-0.001$, $+0.004$ \\
+Walk, team of 3, measured accuracies & $+0.001$ to $+0.005$ \\
+1--3 fixed stations, teams of 3 and 5 & $+0.003$ to $+0.016$ (12/12) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{One drone.} With only link inputs, PPO came close to the oracle in Stage 1 but rarely beat a rule re-tuned for each network. In Isaac Lab, PPO with Fourier position features learned where the interference zones were and beat the probe rule by $+0.029$ to $+0.030$, yet a rule that was simply given the map did slightly better, and a policy trained before one zone moved lost $0.08$ per tick afterwards. On the recorded walk, the best rule offloads when the RSSI is above $-77$\,dBm. PPO trained in the Isaac apartment with an RSSI input was the only single-drone policy that beat it, by $+0.004$ to $+0.005$ ($\pm 0.001$), all seeds. The same input in the replay study was unstable across seeds ($-0.014$, $+0.002$, $+0.005$); the longer Isaac training made it consistent. Policies trained on many generated worlds beat every rule that needs no survey on held-out worlds, but they were too cautious on the real walk: they offloaded 48--53\% of the time against the oracle's 89\% and scored $0.840$--$0.848$ against the RSSI rule's 0.867. An RSSI rule tuned on generated worlds chose $-62$\,dBm and did poorly on the walk (0.795 in the replay study). The right threshold depends on the place.
+
+\textbf{Teams.} Sharing changes the picture. The right offload threshold for one drone now depends on what the teammates do, which a fixed rule cannot express. PPO without the teammate input lost to the team rules on the walk. With it, PPO beat every team rule on the walk with three drones at both deadlines and with five drones at 100\,ms, on all seeds. The five-drone result, $+0.022$ to $+0.023$, is the largest margin we measured on real data. With five drones at 60\,ms, offloading rarely pays (the oracle offloads 33\% of the time) and PPO was level with round robin. In a simulated apartment with one, two or three fixed ground stations, team-aware PPO beat the best rule in all 12 combinations of station count, team size and deadline; the margin was largest with two stations ($+0.012$ to $+0.016$). Adding stations helped far more than any change of method: with five drones at 100\,ms the best rule rose from 0.80 with one station to 0.86 with two and 0.90 with three (Fig.~\ref{fig:stations}). A ground robot that carries a single station and is driven by its own PPO helped much less: the best five-drone score rose only to 0.816--0.817, against 0.808--0.814 with a static station.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/stations.pdf}
+\caption{Fixed ground stations in the simulated apartment, 100\,ms deadline. For PPO the best of three seeds is drawn; the spread is under 0.004.}
+\label{fig:stations}
+\end{figure*}
+
+\textbf{Measured accuracy.} With the measured accuracies of Table~\ref{tab:models} (budget model on board, 2\,ms edge inference), the stakes shrink. For a single drone at 60\,ms, always onboard was only 0.006 below the best rule on normal scenes and 0.025 below on hard scenes, and all good methods were within about 0.003 of each other. In teams of three, PPO with the teammate input stayed ahead in all four settings, but by only $+0.001$ to $+0.005$. When the onboard model is nearly as accurate as the edge model, the offload decision matters much less.
+
+%=====================================================================
+\section{Discussion and Limitations}\label{sec:limits}
+
+Two patterns run through the results. First, calibrating a rule to the actual place mattered more than the choice between a rule and PPO for a single drone: the RSSI threshold alone was worth more than any change of algorithm. Second, PPO pulled clearly ahead only when the right decision depended on something a single threshold cannot express, such as how many teammates offloaded or which station was crowded.
+
+On the efficiency axis, the budget we set was easy to meet for every adaptive method but impossible for blind offloading. The memory budget forces a small onboard model, and the measured accuracy gap between that model and the edge model is small, which limits what any offload policy can gain. A useful next measurement is therefore the real onboard latency and accuracy on the GAP8, because these decide whether offloading is worth its radio use.
+
+The study has clear limits. No result was tested on a Crazyflie: the walk is a person carrying an ESP32 at chest height, and there was no hardware reality check, so we do not report a sim-to-real gap for the full system. All recordings come from one apartment, one evening, one board and one laptop hotspot, with no other traffic on the channel. The 100\,ms deadline, the onboard time and the capture time were never measured on the drone, and the GAP8 times in Table~\ref{tab:models} are estimates. We did not measure energy; the offload rates in Table~\ref{tab:hits} indicate radio use but not power. The camera frames are rendered, not real. Team tests reuse the one recorded walk from different start points, and the station studies are simulation only. Most margins are below 0.01 reward per tick; they are consistent across seeds and larger than their confidence intervals, but they are small.
+
+%=====================================================================
+\section{Artifact}\label{sec:artifact}
+
+The code artifact is a public GitHub repository, \url{https://github.com/Abhijeet-Pand3y/adaptive-edge-offloading}, which contains the simulators, the Isaac Lab environments, the ESP32 firmware and logging server, the raw recordings, every result table, the resolved configuration and final checkpoint of every run, and the scripts that produce every number and figure in this paper (\file{paper/paper\_numbers.py}, \file{paper/make\_paper\_figures.py}, \file{report/make\_figures.py}). A quick check on a CPU re-evaluates a saved Stage 1 policy and the walk replay in a few minutes; on a fresh clone both reproduced the saved results.
+
+%=====================================================================
+\section{Conclusion}
+
+We studied the onboard-or-offload decision for a nano drone against a latency budget, a memory budget and a deadline-hit target. Real WiFi recordings showed that offloading meets a 100\,ms deadline most of the time but that its slow tail is concentrated in a few places and is invisible to the ping. All tuned rules and PPO policies met the 90\% target; blind offloading never did. Inside the budget, PPO gave little over a well-tuned rule for one drone, and a clear, repeatable gain when several drones shared one edge server. Whether these gains hold on a flying drone, with its real onboard latency and radio, is the main open question.
+
+%=====================================================================
+\begin{thebibliography}{10}
+
+\bibitem{aideck}
+Bitcraze, ``AI-deck 1.1,'' product page and datasheet. [Online]. Available: \url{https://www.bitcraze.io/products/ai-deck/}
+
+\bibitem{palossi2019}
+D.~Palossi, A.~Loquercio, F.~Conti, E.~Flamand, D.~Scaramuzza, and L.~Benini, ``A 64-mW DNN-based visual navigation engine for autonomous nano-drones,'' \emph{IEEE Internet of Things Journal}, vol.~6, no.~5, pp.~8357--8371, 2019.
+
+\bibitem{mao2017}
+Y.~Mao, C.~You, J.~Zhang, K.~Huang, and K.~B. Letaief, ``A survey on mobile edge computing: The communication perspective,'' \emph{IEEE Communications Surveys \& Tutorials}, vol.~19, no.~4, pp.~2322--2358, 2017.
+
+\bibitem{kang2017}
+Y.~Kang, J.~Hauswald, C.~Gao, A.~Rovinski, T.~Mudge, J.~Mars, and L.~Tang, ``Neurosurgeon: Collaborative intelligence between the cloud and mobile edge,'' in \emph{Proc. ASPLOS}, 2017, pp.~615--629.
+
+\bibitem{huang2020}
+L.~Huang, S.~Bi, and Y.-J.~A. Zhang, ``Deep reinforcement learning for online computation offloading in wireless powered mobile-edge computing networks,'' \emph{IEEE Transactions on Mobile Computing}, vol.~19, no.~11, pp.~2581--2593, 2020.
+
+\bibitem{schulman2017}
+J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov, ``Proximal policy optimization algorithms,'' arXiv:1707.06347, 2017.
+
+\bibitem{raffin2021}
+A.~Raffin, A.~Hill, A.~Gleave, A.~Kanervisto, M.~Ernestus, and N.~Dormann, ``Stable-Baselines3: Reliable reinforcement learning implementations,'' \emph{Journal of Machine Learning Research}, vol.~22, no.~268, 2021.
+
+\bibitem{towers2024}
+M.~Towers \emph{et~al.}, ``Gymnasium: A standard interface for reinforcement learning environments,'' arXiv:2407.17032, 2024.
+
+\bibitem{serrano2023}
+A.~Serrano-Mu{\~n}oz, D.~Chrysostomou, S.~B{\o}gh, and N.~Arana-Arexolaleiba, ``skrl: Modular and flexible library for reinforcement learning,'' \emph{Journal of Machine Learning Research}, vol.~24, no.~254, pp.~1--9, 2023.
+
+\bibitem{mittal2023}
+M.~Mittal \emph{et~al.}, ``Orbit: A unified simulation framework for interactive robot learning environments,'' \emph{IEEE Robotics and Automation Letters}, vol.~8, no.~6, pp.~3740--3747, 2023.
+
+\end{thebibliography}
+
+\end{document}

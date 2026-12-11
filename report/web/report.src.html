@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive Edge Offloading for Resource-Constrained Aerial Swarms</title>
+<meta name="claude:search" content="A formal project report on adaptive edge offloading for small drones: every 100 ms a Crazyflie decides whether to run vision on board or send the frame to an edge server over WiFi. Compares PPO reinforcement learning policies with tuned rules in a Gymnasium simulator, Isaac Lab, replayed ESP32 WiFi recordings, multi-drone teams and ground stations. Academic paper layout in serif type with numbered sections, tables and figures, prints to A4 PDF. Similar to a course project report or technical paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE formal: a course project report submitted to a professor
+   IDEA a paper printed on A4: title block, abstract, contents, numbered sections, numbered tables and figures
+   PICTURE figure 4: PPO minus the best tuned rule, one dot per training seed, filled = recorded walk
+   COLOUR black on white, grey rules, one teal for the oracle line only; dark mode inverts the paper
+   TYPE Source Serif 4 for text and tables, Inter for figure labels
+   LAYOUT one 46rem column; wide tables scroll on phones; print: A4, page numbers, title page */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#ececec);--ink2:light-dark(#555555,#a8a8a8);--rule:light-dark(#d9d9d9,#333333);--soft:light-dark(#f4f4f4,#1c1c1c);--sim:#8a8a8a;--ora:light-dark(#0b7a56,#3fcf95)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;font-variant-numeric:lining-nums;overflow-x:clip}
+.doc{max-width:46rem;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(18px,5vw,32px) 64px}
+.titleblock{text-align:center;margin-bottom:34px}
+.titleblock h1{font-size:clamp(28px,4.2vw,36px);line-height:1.18;margin:0 0 10px;font-weight:700;text-wrap:balance}
+.titleblock .sub{font-size:19px;margin:0 0 20px;text-align:center}
+.titleblock .auth{font-size:17px;margin:0;text-align:center}
+.titleblock .date{color:var(--ink2);margin:6px 0 0;font-size:16px;text-align:center}
+.abstract{margin:0 auto 30px;max-width:40rem;font-size:16px}
+.abstract h2{font-size:16px;text-align:center;margin:0 0 8px;text-transform:uppercase;letter-spacing:.08em}
+.abstract p{text-align:justify;hyphens:auto}
+.keywords{font-size:15px;color:var(--ink2)}
+.toc{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0 10px;margin-bottom:28px;font-size:16px}
+.toc h2{font-size:16px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.08em}
+.toc ol{margin:0;padding-left:1.8em;columns:2;column-gap:2.5em}
+.toc li{margin:2px 0;break-inside:avoid}
+.toc a{color:inherit;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+h2.sec{font-size:22px;line-height:1.25;margin:40px 0 12px;font-weight:700}
+h3{font-size:18px;margin:26px 0 8px;font-weight:600}
+p{margin:0 0 13px;text-align:justify;hyphens:auto}
+ul,ol{padding-left:1.4em;margin:0 0 13px}
+li{margin:3px 0}
+dl{margin:0 0 13px}
+dt{font-weight:600;margin-top:8px}
+dd{margin:2px 0 0 1.2em}
+sup,sub{line-height:0}
+.eq{text-align:center;margin:10px 0 14px;font-style:italic}
+code{font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:12px 14px;overflow-x:auto;margin:0 0 14px;border-radius:2px}
+.tw{overflow-x:auto;margin:18px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.35;font-variant-numeric:tabular-nums lining-nums}
+caption{caption-side:top;text-align:left;font-size:14.5px;padding-bottom:7px;line-height:1.4}
+caption b,figcaption b{font-weight:700}
+thead th{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:600}
+th,td{padding:5px 8px;text-align:left;vertical-align:top}
+tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+td.n{text-align:right;white-space:nowrap}
+th.n{text-align:right}
+td.c,th.c{text-align:center}
+tr.hi td{font-weight:700}
+tr.grp td{border-top:1px solid var(--rule)}
+td code,th code{font-size:12.5px}
+figure{margin:22px 0 24px}
+figcaption{font-size:14.5px;line-height:1.4;margin-top:8px}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:12.5px Inter,system-ui,sans-serif;fill:var(--ink2)}
+svg .lab{fill:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font:13px Inter,system-ui,sans-serif;color:var(--ink2);margin:0 0 8px}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--ink);border:2px solid var(--ink)}
+.key.sim{background:var(--bg);border-color:var(--sim)}
+.key.g{background:var(--sim);border-color:var(--sim)}
+.key.o{background:var(--ora);border-color:var(--ora)}
+.dots{font:13px/1.3 Inter,system-ui,sans-serif}
+.drow{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr);gap:12px;align-items:center;padding:2px 0}
+.drow .t{position:relative;height:22px}
+.drow .t i{position:absolute;top:10px;height:2px;background:var(--ink)}
+.drow .t i.s{background:var(--sim)}
+.drow .t b{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.drow .t b.s{background:var(--bg);box-shadow:0 0 0 2px var(--sim)}
+.drow .t b.p{background:var(--sim);box-shadow:none}
+.drow .t i.p{background:var(--rule)}
+.drow .t .z{position:absolute;top:0;bottom:0;width:1px;background:var(--ink2)}
+.drow .t .vl{position:absolute;top:3px;white-space:nowrap;color:var(--ink2);font-size:12px}
+.axis{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr);gap:12px;font:12px Inter,system-ui,sans-serif;color:var(--ink2)}
+.axis .t{position:relative;height:20px;border-top:1px solid var(--rule)}
+.axis .t span{position:absolute;transform:translateX(-50%);top:3px;white-space:nowrap}
+.refs{font-size:15px;padding-left:2.2em}
+.refs li{margin:5px 0}
+.note{color:var(--ink2);font-size:14.5px}
+hr.end{border:0;border-top:1px solid var(--rule);margin:36px 0 14px}
+@media(max-width:640px){body{font-size:16px}p,.abstract p{text-align:left;hyphens:manual}.toc ol{columns:1}.drow,.axis{grid-template-columns:minmax(0,1fr)}.drow{gap:0}.axis>span{display:none}table{font-size:13.5px}}
+@page{size:A4;margin:22mm 20mm 20mm;@bottom-center{content:counter(page);font:9pt "Source Serif 4",Georgia,serif;color:#555}}
+@page:first{@bottom-center{content:none}}
+@media print{
+  :root{color-scheme:light}
+  body{font-size:10.5pt;line-height:1.45;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .doc{max-width:none;padding:0}
+  .titleblock{margin-top:28mm}
+  .titleblock h1{font-size:21pt}
+  .abstract{font-size:10pt}
+  .toc{font-size:10pt;break-after:page}
+  h2.sec{font-size:14pt;margin-top:20pt;break-after:avoid}
+  h3{font-size:11.5pt;break-after:avoid}
+  table,caption,figcaption{font-size:9.2pt}
+  code{font-size:8.6pt}
+  .tw{overflow:visible}
+  .tw,figure,pre{break-inside:avoid}
+  pre{font-size:7.8pt}
+  a{color:inherit;text-decoration:none}
+  .appendix{break-before:page}
+  .dots,.legend{font-size:8.6pt}
+}
+</style>
+</head>
+<body>
+<article class="doc">
+
+<header class="titleblock">
+<h1>Adaptive Edge Offloading for Resource-Constrained Aerial Swarms</h1>
+<p class="sub">Project Report</p>
+<p class="auth">Sanbaj Ansari and Abhijeet Pandey</p>
+<p class="date">9 December 2026</p>
+</header>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>A nano quadcopter such as the Crazyflie cannot run an accurate vision model on board. It can instead transmit each camera frame over WiFi to an edge server, but the link quality changes as the drone moves, and a result that arrives after the control deadline is of no use. This project studies a per-tick decision, made every 100&nbsp;ms, between running a small onboard model and offloading the frame to the edge. We trained Proximal Policy Optimization (PPO) policies for this decision and compared them with hand-tuned rules under identical test conditions. The work progressed through a simple Gymnasium simulator, the Isaac Lab simulator, WiFi link recordings made with an ESP32 board in an apartment, and multi-drone and multi-station extensions of the Isaac setup.</p>
+<p>For a single drone, PPO was never substantially better than a rule tuned to the same network. Its best result on the recorded walk was +0.005 reward per tick over a rule that offloads when the received signal strength exceeds &minus;77&nbsp;dBm. PPO performed better when several drones shared one access point and edge server. On the recorded walk, a PPO policy that also observes the share of teammates that offloaded on the previous tick exceeded the best team rule by +0.004 to +0.008 with three drones and by +0.022 with five drones (100&nbsp;ms deadline, three training seeds each). In simulation it also exceeded the best rule with one, two and three fixed ground stations. No hardware was available, so none of the results has been tested on a flying drone.</p>
+<p class="keywords"><b>Keywords:</b> edge computing, computation offloading, reinforcement learning, PPO, Crazyflie, multi-robot systems, WiFi link measurement.</p>
+</section>
+
+<nav class="toc" aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#s1">Introduction</a></li>
+<li><a href="#s2">Problem Formulation and Methods</a></li>
+<li><a href="#s3">Stage 1: Gymnasium Simulator</a></li>
+<li><a href="#s4">Stage 2: Isaac Lab Arena</a></li>
+<li><a href="#s5">WiFi Link Measurements</a></li>
+<li><a href="#s6">Trace Replay</a></li>
+<li><a href="#s7">The Apartment in Isaac Lab</a></li>
+<li><a href="#s8">Teams Sharing One Edge Server</a></li>
+<li><a href="#s9">Measured Camera Accuracy</a></li>
+<li><a href="#s10">Ground Stations</a></li>
+<li><a href="#s11">Summary of Findings</a></li>
+<li><a href="#s12">Limitations</a></li>
+<li><a href="#s13">Future Work</a></li>
+<li style="list-style:none"><a href="#refs">References</a></li>
+<li style="list-style:none"><a href="#appA">Appendix A: Reproducing the Results</a></li>
+<li style="list-style:none"><a href="#appB">Appendix B: Verification of Results</a></li>
+</ol>
+</nav>
+
+<section id="s1">
+<h2 class="sec">1&nbsp;&nbsp;Introduction</h2>
+<p>The Crazyflie is a palm-sized quadcopter. With the AI deck expansion board it carries a small greyscale camera and a low-power processor, but that processor is far too weak for an accurate object detector. One way around this limitation is to transmit frames to a nearby computer, the edge server, and receive the result. This works when the WiFi link is good. When the drone flies behind a wall or far from the access point, the same transfer can take several times longer, and the result arrives too late for the control loop.</p>
+<p>At every control tick the drone must therefore choose between two actions:</p>
+<ul>
+<li>run a small model on board, which is fast but less accurate; or</li>
+<li>offload the frame, which is more accurate if the result returns before the deadline.</li>
+</ul>
+<p>The project plan (25 October 2026) was to train a reinforcement learning policy with PPO <a href="#r1">[1]</a> to make this choice from what the drone can observe about its link, and to compare it with simple baselines under a latency budget of 100&nbsp;ms. The 100&nbsp;ms budget corresponds to a 10&nbsp;Hz control loop; it was assumed and has not been confirmed on hardware.</p>
+<p>The two planned baselines, always offload and always onboard, proved easy to beat: almost any reasonable rule outperforms them. The more informative question is whether PPO outperforms a rule that is tuned as carefully as PPO is trained. Most of this report addresses that question, and the answer is frequently that it does not, or does so only by a small margin.</p>
+<p>On 25 November 2026 the course instructor informed us that real hardware would not be available for the time being. From that date all work used simulators and replays of WiFi recordings that had already been made.</p>
+<p><b>Organisation.</b> Section&nbsp;2 defines the decision, the reward and the methods compared. Sections&nbsp;3 to 10 present the experiments in the order in which they were carried out. Section&nbsp;11 summarises what can and cannot be claimed, Section&nbsp;12 lists the limitations and Section&nbsp;13 the remaining work. Appendix&nbsp;A describes how to reproduce the results and Appendix&nbsp;B how every reported number was verified. Table&nbsp;1 gives the project timeline.</p>
+
+<div class="tw"><table>
+<caption><b>Table 1.</b> Project timeline. Dates match the modification times of the result folders in <code>runs/</code>.</caption>
+<thead><tr><th style="width:7.5em">Date (2026)</th><th>Work carried out</th></tr></thead>
+<tbody>
+<tr><td>25&ndash;26 Oct</td><td>Plan written. Stage&nbsp;1 Gymnasium simulator, rules and PPO. Hidden bandwidth drops. Generalisation tests.</td></tr>
+<tr><td>28&ndash;29 Oct</td><td>Isaac Lab arena with walls and a base station. Four rounds of experiments; first clear PPO advantage with Fourier position features.</td></tr>
+<tr><td>15 Nov</td><td>ESP32 link recorder built. Thirteen spots mapped in the apartment and a three-loop walk recorded. Recordings replayed in the simulator. Generated worlds built from the recordings.</td></tr>
+<tr><td>25 Nov</td><td>Isaac apartment layout trained and tested on the recorded walk. Isaac generated worlds. Teams of three sharing one edge server. Camera frames rendered and classifiers trained. Instructor: no hardware for now.</td></tr>
+<tr><td>30 Nov</td><td>Checks on the arena result. Teams of three with measured accuracy. Teams of five. Mobile ground station in the arena. Several fixed stations and one mobile station in the apartment. Explainer film rendered.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="s2">
+<h2 class="sec">2&nbsp;&nbsp;Problem Formulation and Methods</h2>
+<h3>2.1&nbsp;&nbsp;Decision and reward</h3>
+<p>One step is one 100&nbsp;ms control tick; a Stage&nbsp;1 episode has 200 ticks (20&nbsp;s). At each tick the policy selects one of the two actions in Table&nbsp;2. The values are taken from <code>config/default.yaml</code>. Most of them are placeholders intended to be replaced by hardware measurements; Section&nbsp;9 replaces the two accuracies with measured values.</p>
+<div class="tw"><table>
+<caption><b>Table 2.</b> The two actions in the base configuration.</caption>
+<thead><tr><th>Action</th><th>Latency</th><th class="n">Accuracy</th></tr></thead>
+<tbody>
+<tr><td>Onboard</td><td>35&nbsp;ms (standard deviation 5&nbsp;ms)</td><td class="n">75%</td></tr>
+<tr><td>Offload</td><td>8&nbsp;ms capture and encoding + network time + 12&nbsp;ms edge inference</td><td class="n">95%</td></tr>
+</tbody></table></div>
+<p>The reward for a tick is +1 if the result is on time and correct, 0 if it is on time but incorrect, and &minus;1 if the deadline is missed or the frame is lost. Always running on board therefore scores about 0.75, and offloading over a perfect link about 0.95. All results in this report are mean reward per tick. For scale, a gain of 0.01 per tick is equivalent to converting one on-time incorrect result into a correct one every ten seconds.</p>
+
+<h3>2.2&nbsp;&nbsp;Link model for Stage 1 and the Isaac arena</h3>
+<p>The simulated link has a quality <i>q</i> between 0 and 1 that is hidden from the policy. From <i>q</i> the model computes the bandwidth, the round-trip time and the packet loss:</p>
+<p class="eq">bandwidth = 4&nbsp;Mbit/s &times; q<sup>1.5</sup> (minimum 0.05&nbsp;Mbit/s);&ensp; RTT = 4&nbsp;ms + 60&nbsp;ms &times; (1 &minus; q)<sup>2</sup>;&ensp; loss = 0.35 &times; (1 &minus; q)<sup>2</sup>.</p>
+<p>A frame is 12&nbsp;KB, sent as twelve 1000-byte packets. Lost packets are retransmitted once after 20&nbsp;ms; if packets are still missing, the frame is lost. Network time has log-normal jitter (&sigma; = 0.25). Figure&nbsp;1 shows the resulting median offload latency: about 48&nbsp;ms at <i>q</i> = 1 and about 97&nbsp;ms at <i>q</i> = 0.6, so offloading begins to miss the 100&nbsp;ms deadline below roughly <i>q</i> = 0.6.</p>
+<figure class="fig" id="fig1">
+<div id="latfig" role="img" aria-label="Median offload latency falls from about 237 ms at link quality 0.3 to 48 ms at link quality 1.0, crossing the 100 ms deadline near quality 0.6."></div>
+<figcaption><b>Figure 1.</b> Median offload latency in the Stage&nbsp;1 link model as a function of link quality <i>q</i>, from 4000 samples per point (<code>offload/link.py</code>). The dashed line is the 100&nbsp;ms deadline.</figcaption>
+</figure>
+
+<h3>2.3&nbsp;&nbsp;Methods compared</h3>
+<dl>
+<dt>Always onboard, always offload</dt><dd>The two baselines from the project plan.</dd>
+<dt>Ping threshold</dt><dd>Offload if the smoothed ping is below a tuned cutoff.</dd>
+<dt>Probe rule</dt><dd>Offload while pings appear normal and the last offload was fast. After a slow offload, remain on board and retry after a tuned number of ticks. This was the strongest hand-written rule in Stage&nbsp;1.</dd>
+<dt>Map rule</dt><dd>A rule that knows the locations of poor-link areas and never offloads there. The map it is given depends on the setting: zones only, the full static map, or the measured spots.</dd>
+<dt>RSSI rule</dt><dd>Offload if the received signal strength exceeds a tuned threshold. Used once real recordings were available.</dd>
+<dt>Team rules</dt><dd>For drones sharing one edge server: an RSSI rule that also limits how many teammates may offload, and a round-robin rule in which drones take turns.</dd>
+<dt>PPO</dt><dd>A multilayer perceptron with two hidden layers of 64 units. Stage&nbsp;1 and the trace replays use Stable-Baselines3 <a href="#r2">[2]</a>; Isaac Lab uses SKRL <a href="#r3">[3]</a>. Results are for the deterministic (greedy) policy unless stated otherwise.</dd>
+<dt>Oracle</dt><dd>Reads the true link state, which no deployable policy can observe, and selects the action with the higher expected reward. With recorded traces it is a hindsight oracle that knows the actual transfer time of the current tick, which makes it a loose upper bound.</dd>
+<dt>Reward-model diagnostic</dt><dd>A small network trained to predict the immediate reward of each action from random-action data and then used greedily (<code>isaac/bandit.py</code>). If this diagnostic also fails, the limitation lies in the inputs rather than in PPO.</dd>
+</dl>
+
+<h3>2.4&nbsp;&nbsp;Evaluation protocol</h3>
+<ul>
+<li>Rules are tuned on episodes generated from seed 50,000 onward and tested on different seeds (1,000 or 2,000), so no rule is tuned on its test data.</li>
+<li>Every PPO setting is trained with three seeds, and all three are reported.</li>
+<li>Comparisons are paired: PPO and the rule experience the same flights and the same random draws, and a 95% confidence interval is reported for the difference.</li>
+<li>A result is counted as a win only when all three seeds exceed the best tuned rule by more than the confidence interval.</li>
+</ul>
+</section>
+
+<section id="s3">
+<h2 class="sec">3&nbsp;&nbsp;Stage 1: Gymnasium Simulator</h2>
+<p>Stage&nbsp;1 is a Gymnasium <a href="#r4">[4]</a> environment without physics (<code>offload/env.py</code>). The link quality <i>q</i> follows one of four patterns: good (<i>q</i> &asymp; 0.9), degrading (from 1.0 down to 0.05, as when flying away), intermittent (switching between 0.9 and 0.15, as when passing behind obstacles) and a random walk. PPO is trained on a mixture of all four with 8 parallel environments, for 1,000,000 steps in the runs reported here. It observes six values, all scaled by the deadline: the latest ping, a smoothed ping, the smoothed loss, the last offload latency, the number of ticks since the last offload, and the remaining slack.</p>
+
+<h3>3.1&nbsp;&nbsp;Clean links</h3>
+<div class="tw"><table>
+<caption><b>Table 3.</b> Stage&nbsp;1 without hidden drops (<code>runs/drops_off/scenarios.md</code>; one PPO seed, 50 episodes per pattern).</caption>
+<thead><tr><th>Pattern</th><th class="n">Always offload</th><th class="n">Always onboard</th><th class="n">Threshold</th><th class="n">Probe rule</th><th class="n">PPO</th><th class="n">Oracle</th></tr></thead>
+<tbody>
+<tr><td>Good</td><td class="n">0.937</td><td class="n">0.752</td><td class="n">0.934</td><td class="n">0.932</td><td class="n">0.935</td><td class="n">0.937</td></tr>
+<tr><td>Degrading</td><td class="n">&minus;0.174</td><td class="n">0.753</td><td class="n">0.778</td><td class="n">0.782</td><td class="n">0.789</td><td class="n">0.795</td></tr>
+<tr><td>Intermittent</td><td class="n">0.644</td><td class="n">0.748</td><td class="n">0.906</td><td class="n">0.900</td><td class="n">0.905</td><td class="n">0.905</td></tr>
+</tbody></table></div>
+<p>PPO comes within 0.006 of the oracle, but the ping threshold is within 0.011 of PPO in every pattern. With clean links the ping carries all the relevant information, so a one-line rule suffices.</p>
+
+<h3>3.2&nbsp;&nbsp;Hidden bandwidth drops</h3>
+<p>Real WiFi can slow down without any change in the ping, for example when another device uses the same channel: a ping is one small packet, whereas a 12&nbsp;KB frame is twelve. We therefore added drops that reduce frame bandwidth without changing the ping. Medium drops start with probability 0.02 per tick, last about 1&nbsp;s and reduce bandwidth to 30%; the link spends about 16% of the time in a drop. Strong drops start with probability 0.05 and reduce bandwidth to 20%.</p>
+<div class="tw"><table>
+<caption><b>Table 4.</b> Stage&nbsp;1 with medium hidden drops (<code>runs/drops_medium/scenarios.md</code>).</caption>
+<thead><tr><th>Pattern</th><th class="n">Always onboard</th><th class="n">Threshold</th><th class="n">Probe rule</th><th class="n">PPO</th><th class="n">Oracle</th></tr></thead>
+<tbody>
+<tr><td>Good</td><td class="n">0.744</td><td class="n">0.722</td><td class="n">0.830</td><td class="n">0.838</td><td class="n">0.909</td></tr>
+<tr><td>Degrading</td><td class="n">0.746</td><td class="n">0.740</td><td class="n">0.762</td><td class="n">0.767</td><td class="n">0.786</td></tr>
+<tr><td>Intermittent</td><td class="n">0.753</td><td class="n">0.740</td><td class="n">0.828</td><td class="n">0.831</td><td class="n">0.885</td></tr>
+</tbody></table></div>
+<p>The ping threshold now falls below always onboard, because it continues to offload into drops it cannot detect. The probe rule detects a slow offload and backs off. PPO leads the probe rule by 0.003 to 0.008; no confidence interval was saved for this table. With strong drops PPO learned to offload only 6&ndash;8% of the time and scored 0.748&ndash;0.758, about the same as always onboard, while the probe rule retained a small gain in the intermittent pattern (0.764).</p>
+
+<h3>3.3&nbsp;&nbsp;Generalisation across networks</h3>
+<p>We trained PPO with randomised network settings (drop rate, length and depth; whether drops appear in the ping; peak bandwidth 3&ndash;6&nbsp;Mbit/s; base ping 2&ndash;8&nbsp;ms), with and without an 8-tick frame stack as memory, three seeds each (2 million training steps, or 3 million with memory), and tested on 14 shifted networks. Table&nbsp;5 compares the randomised PPO with the probe rule re-tuned on each test network.</p>
+<div class="tw"><table>
+<caption><b>Table 5.</b> Randomised training against a re-tuned rule (<code>runs/generalization/generalization.md</code>). PPO values are the mean of three seeds. The last column is PPO without memory minus the re-tuned probe rule, with its 95% interval.</caption>
+<thead><tr><th>Test network</th><th class="n">Onboard</th><th class="n">Probe (re-tuned)</th><th class="n">PPO (random)</th><th class="n">PPO (random + memory)</th><th class="n">PPO &minus; probe</th></tr></thead>
+<tbody>
+<tr><td>As trained (medium drops)</td><td class="n">0.749</td><td class="n">0.802</td><td class="n">0.799</td><td class="n">0.799</td><td class="n">&minus;0.003 &plusmn; 0.007</td></tr>
+<tr><td>No drops</td><td class="n">0.749</td><td class="n">0.872</td><td class="n">0.876</td><td class="n">0.873</td><td class="n">+0.004 &plusmn; 0.004</td></tr>
+<tr><td>More frequent drops</td><td class="n">0.749</td><td class="n">0.761</td><td class="n">0.733</td><td class="n">0.740</td><td class="n">&minus;0.028 &plusmn; 0.008</td></tr>
+<tr><td>Longer drops (about 3&nbsp;s)</td><td class="n">0.749</td><td class="n">0.779</td><td class="n">0.772</td><td class="n">0.769</td><td class="n">&minus;0.008 &plusmn; 0.010</td></tr>
+<tr><td>Shorter drops (about 0.3&nbsp;s)</td><td class="n">0.749</td><td class="n">0.831</td><td class="n">0.832</td><td class="n">0.827</td><td class="n">+0.002 &plusmn; 0.005</td></tr>
+<tr><td>Harsher drops (15% bandwidth)</td><td class="n">0.749</td><td class="n">0.808</td><td class="n">0.804</td><td class="n">0.803</td><td class="n">&minus;0.004 &plusmn; 0.006</td></tr>
+<tr><td>Milder drops (50% bandwidth)</td><td class="n">0.749</td><td class="n">0.832</td><td class="n">0.837</td><td class="n">0.838</td><td class="n">+0.005 &plusmn; 0.005</td></tr>
+<tr><td>Drops visible in ping (+4&nbsp;ms)</td><td class="n">0.749</td><td class="n">0.818</td><td class="n">0.826</td><td class="n">0.822</td><td class="n">+0.008 &plusmn; 0.006</td></tr>
+<tr><td>Slower WiFi (3&nbsp;Mbit/s)</td><td class="n">0.749</td><td class="n">0.783</td><td class="n">0.784</td><td class="n">0.784</td><td class="n">+0.000 &plusmn; 0.006</td></tr>
+<tr><td>Faster WiFi (6&nbsp;Mbit/s)</td><td class="n">0.749</td><td class="n">0.839</td><td class="n">0.831</td><td class="n">0.832</td><td class="n">&minus;0.008 &plusmn; 0.006</td></tr>
+<tr><td>Higher base ping (8&nbsp;ms)</td><td class="n">0.749</td><td class="n">0.797</td><td class="n">0.790</td><td class="n">0.787</td><td class="n">&minus;0.007 &plusmn; 0.006</td></tr>
+<tr><td>Lower base ping (2&nbsp;ms)</td><td class="n">0.749</td><td class="n">0.813</td><td class="n">0.771</td><td class="n">0.790</td><td class="n">&minus;0.042 &plusmn; 0.010</td></tr>
+<tr><td>Base ping 12&nbsp;ms (outside range)</td><td class="n">0.749</td><td class="n">0.781</td><td class="n">0.751</td><td class="n">0.751</td><td class="n">&minus;0.030 &plusmn; 0.011</td></tr>
+<tr><td>WiFi 2&nbsp;Mbit/s (outside range)</td><td class="n">0.749</td><td class="n">0.742</td><td class="n">0.700</td><td class="n">0.703</td><td class="n">&minus;0.042 &plusmn; 0.007</td></tr>
+</tbody></table></div>
+<p>Against a probe rule tuned on the same random mixture, randomised PPO was ahead or level on 13 of the 14 networks. Against a rule re-tuned on each network, it won clearly only once (drops visible in the ping, +0.008 &plusmn; 0.006) and lost clearly six times. Memory did not close the gap. Outside the training range every frozen method ended near or below always onboard.</p>
+<p>The conclusion drawn from Stage&nbsp;1 was that calibration to the actual network matters more than the choice between a rule and PPO, and that PPO requires a richer setting to show an advantage.</p>
+</section>
+
+<section id="s4">
+<h2 class="sec">4&nbsp;&nbsp;Stage 2: Isaac Lab Arena</h2>
+<h3>4.1&nbsp;&nbsp;Setup</h3>
+<p>In Isaac Lab, the successor of the Orbit framework <a href="#r5">[5]</a>, a Crazyflie flies a scripted patrol at 1&nbsp;m altitude in a 30&nbsp;m &times; 30&nbsp;m arena (<code>isaac/</code>). Only the offload decision is learned; the flight is not. The simulation step is 1/60&nbsp;s with a decimation of 6, so one RL step remains 100&nbsp;ms. Latency, accuracy and reward are as in Stage&nbsp;1. Link quality now depends on position:</p>
+<p class="eq">q = (1 &minus; (d / 45&nbsp;m)<sup>1.5</sup>) &times; 0.55<sup>walls crossed</sup> + noise(0.03),</p>
+<p>with the base station at (1,&nbsp;15) and three 3&nbsp;m walls. The patrol visits seven waypoints in a loop, with a random start, direction, speed (1&ndash;2&nbsp;m/s) and a 0.8&nbsp;m lateral offset per episode. PPO (SKRL) is trained with 512 drones for 10,000 steps each, using 64-step rollouts, 5 epochs, 8 minibatches, a learning rate of 3&times;10<sup>&minus;4</sup>, GAE &lambda; = 0.95 and a clip range of 0.2. Evaluation uses 1024 drones for three episodes each.</p>
+<p>Three input sets are available to the policy: the six Stage&nbsp;1 link values (<code>link</code>); these plus position and velocity (<code>link_pos</code>, 10 values); and the link values plus the sine and cosine of <i>x</i> and <i>y</i> at 1, 2, 4 and 8 cycles per arena (<code>link_posenc</code>, 26 values), referred to as Fourier features.</p>
+
+<h3>4.2&nbsp;&nbsp;Four rounds of experiments</h3>
+<div class="tw"><table>
+<caption><b>Table 6.</b> The four arena rounds (<code>runs/isaac/eval_v2</code>, <code>eval_zones</code>, <code>eval_zones_nodrop</code>, <code>eval_zones_nodrop_enc</code>).</caption>
+<thead><tr><th>Round</th><th class="n">Probe rule</th><th class="n">Map rule</th><th class="n">PPO (3 seeds)</th><th class="n">Diagnostic</th><th class="n">Oracle</th></tr></thead>
+<tbody>
+<tr><td>1. Walls, medium drops</td><td class="n">0.768</td><td class="n">&ndash;</td><td class="n">0.762&ndash;0.768</td><td class="n">&ndash;</td><td class="n">0.809</td></tr>
+<tr><td>2. Walls, zones, medium drops</td><td class="n">0.748</td><td class="n">0.758</td><td class="n">0.750 (all)</td><td class="n">&ndash;</td><td class="n">0.789</td></tr>
+<tr><td>3. Walls, zones, no drops, raw <i>x</i>, <i>y</i></td><td class="n">0.762</td><td class="n">0.762</td><td class="n">0.750&ndash;0.758</td><td class="n">0.753</td><td class="n">0.796</td></tr>
+<tr class="hi"><td>4. Walls, zones, no drops, Fourier features</td><td class="n">0.762</td><td class="n">0.762</td><td class="n">0.792 (all)</td><td class="n">0.790</td><td class="n">0.796</td></tr>
+</tbody></table></div>
+<ol>
+<li>With walls only, PPO tied the probe rule. Walls affect the ping, so the ping already indicates where the drone is, and position adds nothing.</li>
+<li>We added three circular interference zones in which frame bandwidth falls to 30% while the ping hardly changes (about 14% of patrol time). With the medium drops still active, every PPO seed and every hyperparameter setting tried learned to always run on board. The diagnostic agreed that offloading loses on average in this setting, so this was the correct answer rather than a training failure.</li>
+<li>With the drops removed and raw <i>x</i>, <i>y</i> as input, the 64&ndash;64 network still could not resolve the small zones.</li>
+<li>With Fourier features, all three PPO seeds reached 0.792, +0.029 to +0.030 (&plusmn; 0.001) over the probe rule, closing about 88% of the gap between the rule and the oracle. Inside the zones PPO scored 0.750 (it stays on board there) while the probe rule scored 0.597.</li>
+</ol>
+
+<h3>4.3&nbsp;&nbsp;Robustness checks on the round 4 result</h3>
+<p>The round 4 result had three evident weaknesses, and each was tested on 30 November (Table&nbsp;7).</p>
+<div class="tw"><table>
+<caption><b>Table 7.</b> Checks on the arena result (<code>runs/isaac/check_fullmap_nodrop</code>, <code>check_moved_zone</code>, <code>check_posenc_drops_on</code>).</caption>
+<thead><tr><th>Check</th><th class="n">Best rule</th><th class="n">PPO (3 seeds)</th><th class="n">PPO &minus; rule</th></tr></thead>
+<tbody>
+<tr><td>A rule given the full static map (distance, walls, zones)</td><td class="n">0.795</td><td class="n">0.792</td><td class="n">&minus;0.003 (&plusmn;&nbsp;&lt;0.001)</td></tr>
+<tr><td>One zone moved after training; rules re-tuned</td><td class="n">0.794</td><td class="n">0.713&ndash;0.714</td><td class="n">&minus;0.080 to &minus;0.081 &plusmn; 0.004</td></tr>
+<tr><td>Hidden drops re-enabled (PPO retrained)</td><td class="n">0.758</td><td class="n">0.761&ndash;0.762</td><td class="n">+0.003 to +0.004 &plusmn; 0.001</td></tr>
+</tbody></table></div>
+<p>A rule given the full map performs slightly better than PPO and nearly reaches the oracle (0.796). PPO's value in round 4 was therefore that it learned the map from experience, not that it outperformed a map. When one zone was moved, the trained policies continued to offload in the new zone, scored 0.22&ndash;0.23 inside it, and fell below always onboard (0.750). With the drops re-enabled, a small advantage over the zone-map rule remained, but PPO offloaded only 9% of the time against the oracle's 24%, leaving most of the available gain unused.</p>
+</section>
+
+<section id="s5">
+<h2 class="sec">5&nbsp;&nbsp;WiFi Link Measurements</h2>
+<h3>5.1&nbsp;&nbsp;Recorder</h3>
+<p>We built a link recorder from one ESP32-WROOM-32 development board (<code>esp32/link_recorder/</code>). Ten times per second it measures a ping round trip, the time to send 12&nbsp;KB over TCP, and the received signal strength (RSSI). Rows are buffered and resent after an outage. The laptop runs a 2.4&nbsp;GHz hotspot on channel 11 and a Python server (<code>esp32/link_server.py</code>) that echoes, acknowledges and logs all traffic. A web page served by the laptop allows the person carrying the board to tag the current spot from a phone. Spot positions (<code>esp32/spots.json</code>) were scaled from the apartment floor plan, with the desk at the origin.</p>
+<p>Two kinds of recording were made on 15 November:</p>
+<ul>
+<li><b>Map:</b> standing still at each of 13 spots (bedroom, living room, kitchen, hall and patio) for between about one and three minutes. The first 15&nbsp;s after each tag are discarded, because the spot was tagged before walking to it.</li>
+<li><b>Walk:</b> three loops through the same spots in the same order at a slow walking pace, pausing 5&nbsp;s at each, with the board held at chest height. This recording has 8,993 rows and no gaps.</li>
+</ul>
+<p>No recording contained a lost ping, a failed transfer or a disconnection.</p>
+
+<h3>5.2&nbsp;&nbsp;Spatial map</h3>
+<figure class="fig" id="fig2">
+<div class="legend"><span><span class="key g"></span>Median ping round trip</span><span><span class="key"></span>Median 12&nbsp;KB transfer, labelled with median RSSI</span></div>
+<div id="esp" class="dots"></div>
+<div class="axis" id="espaxis"></div>
+<figcaption><b>Figure 2.</b> Median ping and median 12&nbsp;KB transfer time at each mapped spot (<code>runs/esp32/</code>, trimmed as in <code>offload/traces.py</code>).</figcaption>
+</figure>
+<div class="tw"><table>
+<caption><b>Table 8.</b> Per-spot medians from the map recordings. Distance is the straight-line distance from the desk.</caption>
+<thead><tr><th>Spot</th><th class="n">Distance (m)</th><th class="n">Ping (ms)</th><th class="n">Transfer (ms)</th><th class="n">Transfers &gt; 50&nbsp;ms</th><th class="n">RSSI (dBm)</th></tr></thead>
+<tbody>
+<tr><td>Desk (laptop)</td><td class="n">0.0</td><td class="n">2.80</td><td class="n">11.0</td><td class="n">0%</td><td class="n">&minus;38</td></tr>
+<tr><td>Bed</td><td class="n">2.3</td><td class="n">2.84</td><td class="n">12.4</td><td class="n">0%</td><td class="n">&minus;54</td></tr>
+<tr><td>Bedroom door</td><td class="n">3.6</td><td class="n">2.72</td><td class="n">12.6</td><td class="n">0%</td><td class="n">&minus;61</td></tr>
+<tr><td>Closet</td><td class="n">2.3</td><td class="n">2.75</td><td class="n">13.8</td><td class="n">2%</td><td class="n">&minus;63</td></tr>
+<tr><td>Window</td><td class="n">4.5</td><td class="n">2.86</td><td class="n">16.5</td><td class="n">0%</td><td class="n">&minus;66</td></tr>
+<tr><td>Hall</td><td class="n">4.8</td><td class="n">2.85</td><td class="n">18.9</td><td class="n">1%</td><td class="n">&minus;72</td></tr>
+<tr><td>TV table</td><td class="n">7.1</td><td class="n">2.89</td><td class="n">19.2</td><td class="n">1%</td><td class="n">&minus;71</td></tr>
+<tr><td>Main door</td><td class="n">4.1</td><td class="n">2.95</td><td class="n">21.9</td><td class="n">4%</td><td class="n">&minus;72</td></tr>
+<tr><td>Kitchen island</td><td class="n">6.2</td><td class="n">2.79</td><td class="n">25.0</td><td class="n">3%</td><td class="n">&minus;77</td></tr>
+<tr><td>Pantry</td><td class="n">7.0</td><td class="n">3.01</td><td class="n">28.2</td><td class="n">8%</td><td class="n">&minus;73</td></tr>
+<tr><td>Sofa</td><td class="n">9.4</td><td class="n">2.97</td><td class="n">29.3</td><td class="n">8%</td><td class="n">&minus;77</td></tr>
+<tr><td>Stove</td><td class="n">7.3</td><td class="n">2.85</td><td class="n">34.1</td><td class="n">17%</td><td class="n">&minus;80</td></tr>
+<tr><td>Patio</td><td class="n">10.9</td><td class="n">3.35</td><td class="n">74.1</td><td class="n">91%</td><td class="n">&minus;82</td></tr>
+</tbody></table></div>
+<p>The ping remained near 3&nbsp;ms at every spot, while the time to transfer 12&nbsp;KB grew from 11&nbsp;ms at the desk to 74&nbsp;ms on the patio. In the bedroom and living-room recording (12 spots), the correlation between ping and transfer time is 0.03. With the patio included it rises to 0.26, because the patio had both the slowest transfers and a slightly higher ping (3.35&nbsp;ms). This is direct evidence of the effect previously only modelled: the ping appears normal while the bandwidth drops. The logarithm of the median transfer time correlates with distance from the desk at 0.91.</p>
+
+<h3>5.3&nbsp;&nbsp;Walk recording</h3>
+<p>The three loops agree with each other (median transfer 19.7, 17.9 and 17.5&nbsp;ms) and with the map: the median transfer measured while standing at each spot during the walk tracks the map median for that spot with a correlation above 0.94. The slowest transfer was 1.38&nbsp;s, on the way to the patio. Of the 100 transfers exceeding 100&nbsp;ms, 92 occurred on the stretch from the sofa to the patio and back. Per tick, the transfer time correlates with the ping at 0.14, with RSSI at &minus;0.36, with the map median for the current spot at 0.40, and with the mean of the previous ten transfers at 0.47.</p>
+</section>
+
+<section id="s6">
+<h2 class="sec">6&nbsp;&nbsp;Trace Replay</h2>
+<h3>6.1&nbsp;&nbsp;Method</h3>
+<p>A recording specifies what offloading would have cost at every tick, whatever a policy decides, so it can be replayed without a link model (<code>offload/traces.py</code>, <code>offload/trace_env.py</code>, <code>scripts/trace_replay.py</code>). Offload latency is 8&nbsp;ms + the recorded transfer time + 12&nbsp;ms. Policies and rules are trained and tuned only on the map recordings. The test set is the three walk loops, replayed with 20 seeds each. In addition to the six link values, policies can observe RSSI (<code>link_rssi</code>) or Fourier position features (<code>link_posenc</code>). PPO is trained for 300,000 steps.</p>
+
+<h3>6.2&nbsp;&nbsp;Results on the recorded walk</h3>
+<div class="tw"><table>
+<caption><b>Table 9.</b> Recorded walk, 60&nbsp;ms deadline (<code>runs/trace/eval_d60.txt</code>).</caption>
+<thead><tr><th>Method</th><th class="n">Reward</th><th class="n">Offload rate</th></tr></thead>
+<tbody>
+<tr><td>Always onboard</td><td class="n">0.749</td><td class="n">0%</td></tr>
+<tr><td>Always offload</td><td class="n">0.736</td><td class="n">100%</td></tr>
+<tr><td>Ping threshold</td><td class="n">0.779</td><td class="n">60%</td></tr>
+<tr><td>Probe rule</td><td class="n">0.850</td><td class="n">72%</td></tr>
+<tr><td>Map rule (never offload at spots that lose on average)</td><td class="n">0.851</td><td class="n">72%</td></tr>
+<tr><td>Map rule + probe</td><td class="n">0.858</td><td class="n">64%</td></tr>
+<tr class="hi"><td>RSSI rule (offload above &minus;77&nbsp;dBm)</td><td class="n">0.868</td><td class="n">79%</td></tr>
+<tr><td>PPO <code>link</code> (3 seeds)</td><td class="n">0.765, 0.765, 0.816</td><td class="n">9&ndash;36%</td></tr>
+<tr><td>PPO <code>link_rssi</code></td><td class="n">0.853, 0.872, 0.870</td><td class="n">65&ndash;75%</td></tr>
+<tr><td>PPO <code>link_posenc</code></td><td class="n">0.838&ndash;0.855</td><td class="n">51&ndash;62%</td></tr>
+<tr><td>Hindsight oracle</td><td class="n">0.927</td><td class="n">89%</td></tr>
+</tbody></table></div>
+<p>A 60&nbsp;ms deadline is used here because at 100&nbsp;ms there is very little to gain: the best rule (the map rule) scores 0.925, always offload 0.911, PPO 0.918&ndash;0.925 and the oracle 0.945.</p>
+<p>At 60&nbsp;ms the best rule is the RSSI rule. PPO with RSSI was &minus;0.014, +0.005 and +0.002 relative to it on the three seeds, so there is no clear win. PPO with link inputs only was unstable: two seeds collapsed to offloading 9% of the time. Position inputs performed worse than RSSI. Adding 1 or 2&nbsp;m of noise to the position lowered the map rule (0.844 and 0.828) and left the position-based PPO at about the level of the map rule. Signal strength was the most useful single input.</p>
+
+<h3>6.3&nbsp;&nbsp;Generated worlds</h3>
+<p>PPO trained on a single apartment can memorise it, for example by always running on board at the patio. To encourage more general behaviour, we built a generator of random apartments from the recordings (<code>offload/synth_link.py</code>). Each world has its own layout and a few areas of different kinds: slow, hidden (bandwidth drops while RSSI appears normal), bursty, dead and good, plus occasional network-wide slow periods. We trained 24 PPO runs on these worlds (four input sets, three seeds, two deadlines, one million steps each).</p>
+<ul>
+<li><b>On held-out generated worlds,</b> PPO with RSSI exceeded the best rule (the probe rule) on all three seeds: +0.012, +0.013 and +0.013 (&plusmn; 0.005) at 60&nbsp;ms, and +0.004 to +0.008 (&plusmn; 0.004) at 100&nbsp;ms.</li>
+<li><b>On the real walk</b> at 60&nbsp;ms the same policies scored 0.838&ndash;0.844, below the probe rule (0.850) and the map rule (0.851). They offloaded 47&ndash;51% of the time against the oracle's 89%; that is, they were too cautious for this relatively benign apartment.</li>
+<li>An RSSI rule tuned on generated worlds selected &minus;62&nbsp;dBm and scored only 0.795 on the walk. The appropriate RSSI threshold depends on the location.</li>
+</ul>
+</section>
+
+<section id="s7">
+<h2 class="sec">7&nbsp;&nbsp;The Apartment in Isaac Lab</h2>
+<h3>7.1&nbsp;&nbsp;Setup</h3>
+<p>The apartment layout (<code>isaac/apartment.yaml</code>) is a 12&nbsp;m arena with walls taken from the floor plan, the laptop at (4,&nbsp;2) and drones at 1.2&nbsp;m altitude. The link is not computed from a formula: each drone uses the map recording of the nearest mapped spot, starting at a random point each time it enters the spot so that real bursts keep their timing (<code>TraceRadio</code> in <code>isaac/link_torch.py</code>). The patrol follows the route of walk loop 1 at 0.3&ndash;1.0&nbsp;m/s. The global drops are disabled, because the recordings contain their own slow periods. Training uses 512 drones &times; 10,000 steps, about five million steps.</p>
+<p>The script <code>isaac/flight_eval.py</code> replays the three real walk loops through exactly the inputs that the Isaac policies observe, with 20 seeds &times; 3 loops. Its baselines match the earlier replay (always onboard 0.7505, always offload 0.733, RSSI rule 0.867, oracle 0.928).</p>
+
+<h3>7.2&nbsp;&nbsp;Results at 60 ms</h3>
+<div class="tw"><table>
+<caption><b>Table 10.</b> Policies trained in the Isaac apartment (<code>runs/isaac/eval_apt_d60_v2</code>, <code>flight_d60_apt</code>).</caption>
+<thead><tr><th>Method</th><th class="n">Isaac apartment</th><th class="n">Recorded walk</th><th class="n">Walk: PPO &minus; RSSI rule</th></tr></thead>
+<tbody>
+<tr><td>Always onboard</td><td class="n">0.750</td><td class="n">0.751</td><td class="n"></td></tr>
+<tr><td>Probe rule</td><td class="n">0.839</td><td class="n">0.839</td><td class="n"></td></tr>
+<tr><td>Map rule (full measured map)</td><td class="n">0.859</td><td class="n">0.857</td><td class="n"></td></tr>
+<tr><td>RSSI rule (&minus;77&nbsp;dBm)</td><td class="n">0.861</td><td class="n">0.867</td><td class="n"></td></tr>
+<tr><td>PPO <code>link</code></td><td class="n">0.841&ndash;0.847</td><td class="n">0.819&ndash;0.822</td><td class="n">&minus;0.045 to &minus;0.048</td></tr>
+<tr><td>PPO <code>link_posenc</code></td><td class="n">0.855&ndash;0.859</td><td class="n">0.830&ndash;0.841</td><td class="n">&minus;0.026 to &minus;0.037</td></tr>
+<tr class="hi"><td>PPO <code>link_rssi</code></td><td class="n">0.861</td><td class="n">0.871&ndash;0.872</td><td class="n">+0.004 to +0.005 &plusmn; 0.001</td></tr>
+<tr><td>PPO <code>link_rssi_posenc</code></td><td class="n"><b>0.866&ndash;0.867</b></td><td class="n">0.864&ndash;0.866</td><td class="n">&minus;0.001 to &minus;0.003</td></tr>
+<tr><td>Hindsight oracle</td><td class="n">0.931</td><td class="n">0.928</td><td class="n"></td></tr>
+</tbody></table></div>
+<p>Inside the Isaac apartment the best PPO used both RSSI and position, and exceeded the RSSI rule by +0.004 to +0.005 (&plusmn; 0.001) on all three seeds. This reflects learning this particular apartment, since training and testing draw on the same map recordings. On the real walk the position-based policies lost their advantage. Our explanation is that the simulated link changes abruptly at the borders between nearest spots while the real link changes gradually, and that positions on the walk are estimates interpolated along straight lines between tags.</p>
+<p>PPO with RSSI alone, trained in the Isaac apartment, is the only single-drone policy that exceeded the best rule on the real walk: +0.004 to +0.005 (&plusmn; 0.001) on all three seeds. The same input in the earlier replay was unstable (&minus;0.014 to +0.005); the longer Isaac training made it consistent.</p>
+
+<h3>7.3&nbsp;&nbsp;Generated worlds in Isaac Lab</h3>
+<p>We ported the world generator to Isaac Lab (<code>SynthRadio</code>): each drone receives its own random world in each episode (8&ndash;25&nbsp;m, 0&ndash;6 walls, 1&ndash;4 special areas) and its own random patrol. Position is measured from the base station so that it has the same meaning in every world.</p>
+<div class="tw"><table>
+<caption><b>Table 11.</b> Isaac generated worlds, 60&nbsp;ms, 2048 drones &times; 3 episodes (<code>runs/isaac/eval_synth_d60</code>).</caption>
+<thead><tr><th>Method</th><th class="n">Held-out worlds</th><th class="n">Relative to probe rule</th></tr></thead>
+<tbody>
+<tr><td>Always onboard</td><td class="n">0.749</td><td class="n"></td></tr>
+<tr><td>Probe rule (best rule without a survey)</td><td class="n">0.801</td><td class="n">0</td></tr>
+<tr><td>RSSI rule (&minus;63&nbsp;dBm)</td><td class="n">0.775</td><td class="n">&minus;0.025</td></tr>
+<tr><td>Map rule with each world's true map</td><td class="n">0.834</td><td class="n">+0.034</td></tr>
+<tr><td>PPO <code>link</code></td><td class="n">0.790</td><td class="n">&minus;0.011</td></tr>
+<tr><td>PPO <code>link_posenc</code></td><td class="n">0.794&ndash;0.798</td><td class="n"></td></tr>
+<tr class="hi"><td>PPO <code>link_rssi</code></td><td class="n">0.818&ndash;0.822</td><td class="n">+0.018 to +0.022</td></tr>
+<tr><td>PPO <code>link_rssi_posenc</code></td><td class="n">0.810&ndash;0.811</td><td class="n"></td></tr>
+<tr><td>Hindsight oracle</td><td class="n">0.910</td><td class="n"></td></tr>
+</tbody></table></div>
+<p>Across varied worlds, PPO with RSSI outperforms every rule that requires no survey, but a rule that knows each world's map outperforms it. The same generalist policies were too cautious in the apartment (0.840&ndash;0.845 against the RSSI rule's 0.861) and on the real walk (0.840&ndash;0.848 against 0.867). With link inputs only, the generalist collapsed to 9% offloading on the walk (0.768).</p>
+
+<h3>7.4&nbsp;&nbsp;Follow-up experiments</h3>
+<ul>
+<li><b>Pretraining on generated worlds followed by 2,000 steps in the apartment.</b> On the walk this gave +0.002 to +0.0045, slightly better than 2,000 steps from scratch (+0.001 to +0.003) but not better than full apartment training (+0.004 to +0.005).</li>
+<li><b>Generated worlds resembling the real one</b> (only slow and good areas; no hidden, bursty or dead areas; no global slow periods; 8&ndash;16&nbsp;m worlds). PPO was +0.026 to +0.029 over the probe rule on held-out worlds of this kind, but on the walk it remained too cautious: &minus;0.020 to &minus;0.043 relative to the RSSI rule.</li>
+<li><b>100&nbsp;ms deadline.</b> In the Isaac apartment every PPO with RSSI or position exceeded the best rule (the map rule, 0.934) by +0.002 to +0.005. On the walk the apartment-trained <code>link_rssi</code> policy exceeded the best rule (0.926) by +0.001 to +0.002 on all seeds. The oracle is only +0.019 above that rule, so there is little room for improvement at this deadline.</li>
+</ul>
+</section>
+
+<section id="s8">
+<h2 class="sec">8&nbsp;&nbsp;Teams Sharing One Edge Server</h2>
+<h3>8.1&nbsp;&nbsp;Model</h3>
+<p>In a team of <i>k</i> drones, all drones use the same access point and edge server (function <code>team_latency</code> in <code>isaac/features.py</code>). Overlapping transfers share the channel fairly, so the transfer of drone <i>i</i> completes after &Sigma;<sub><i>j</i></sub> min(<i>x<sub>j</sub></i>, <i>x<sub>i</sub></i>) over the teammates that offloaded, where <i>x</i> is each drone's own recorded transfer time. The edge server runs one inference at a time, in order of arrival. The new input set <code>link_rssi_team</code> adds one value to <code>link_rssi</code>: the share of teammates that offloaded on the previous tick. The new rules are the RSSI rule with a limit on the number of teammates offloading, and a round-robin rule in which drones above an RSSI threshold take turns. The oracle searches every subset of the team.</p>
+<p>Training uses 510 drones (170 teams of three or 102 teams of five) for 10,000 steps each. In the walk test, drone <i>j</i> of a team replays loop (<i>i</i> + <i>j</i>) mod 3 from a random start, so teammates are in different places.</p>
+
+<h3>8.2&nbsp;&nbsp;Teams of three and five</h3>
+<div class="tw"><table>
+<caption><b>Table 12.</b> Teams sharing one edge server, original accuracies (75%/95%). Columns after the best rule are differences from it; &ldquo;walk&rdquo; is the recorded walk (<code>runs/isaac/eval_team*</code>, <code>flight_team*</code>).</caption>
+<thead><tr><th>Team, deadline</th><th>Test</th><th>Best rule</th><th class="n">PPO <code>link_rssi</code></th><th class="n">PPO with teammates</th><th class="n">Oracle</th></tr></thead>
+<tbody>
+<tr><td>3, 100&nbsp;ms</td><td>simulation</td><td>RSSI+team 0.839</td><td class="n">+0.006</td><td class="n">+0.012 to +0.013</td><td class="n">+0.066</td></tr>
+<tr class="hi"><td>3, 100&nbsp;ms</td><td>walk</td><td>RSSI+team 0.846</td><td class="n">&minus;0.002 to &minus;0.003</td><td class="n">+0.004 to +0.008</td><td class="n">+0.059</td></tr>
+<tr><td>3, 60&nbsp;ms</td><td>simulation</td><td>round robin 0.786</td><td class="n">0.000</td><td class="n">+0.006 to +0.008</td><td class="n">+0.054</td></tr>
+<tr class="hi"><td>3, 60&nbsp;ms</td><td>walk</td><td>round robin 0.789</td><td class="n">&minus;0.010 to &minus;0.013</td><td class="n">+0.006 to +0.007</td><td class="n">+0.050</td></tr>
+<tr class="grp"><td>5, 100&nbsp;ms</td><td>simulation</td><td>RSSI+team 0.803</td><td class="n">+0.000 to +0.003</td><td class="n">+0.008</td><td class="n">+0.059</td></tr>
+<tr class="hi"><td>5, 100&nbsp;ms</td><td>walk</td><td>map rule 0.797</td><td class="n">+0.016</td><td class="n">+0.022 to +0.023</td><td class="n">+0.066</td></tr>
+<tr><td>5, 60&nbsp;ms</td><td>simulation</td><td>round robin 0.772</td><td class="n">0.000</td><td class="n">+0.001 to +0.006</td><td class="n">+0.043</td></tr>
+<tr><td>5, 60&nbsp;ms</td><td>walk</td><td>round robin 0.773</td><td class="n">&minus;0.002 to &minus;0.003</td><td class="n">&minus;0.005, &minus;0.001, +0.004</td><td class="n">+0.043</td></tr>
+</tbody></table></div>
+<p>Sharing substantially degrades the simple strategies. With three drones, always offload falls to 0.36 at 100&nbsp;ms and to &minus;0.61 at 60&nbsp;ms. Without the teammate input, PPO loses to the team rules on the walk. With it, PPO outperforms every team rule on the walk with three drones at both deadlines and with five drones at 100&nbsp;ms, on all three seeds. The five-drone, 100&nbsp;ms result (+0.022) is the largest margin measured on the real walk. With five drones at 60&nbsp;ms, offloading is rarely worthwhile (the oracle offloads 33% of the time) and PPO is level with round robin.</p>
+<p>Our interpretation is that sharing makes a fixed rule worse, because the appropriate threshold depends on what the teammates are doing, whereas PPO can adapt to the teammate signal.</p>
+
+<h3>8.3&nbsp;&nbsp;Teams of three with measured camera accuracy</h3>
+<p>When the assumed accuracies were replaced by the measured values from Section&nbsp;9 (onboard 93.4% and edge 95.4% for normal scenes; 84.6% and 89.5% for hard scenes; edge inference 2&nbsp;ms), the stakes became much smaller.</p>
+<div class="tw"><table>
+<caption><b>Table 13.</b> Teams of three with measured accuracies, on the recorded walk (<code>runs/isaac/flight_team3m_*</code>).</caption>
+<thead><tr><th>Scenes</th><th>Deadline</th><th>Best rule (walk)</th><th class="n">PPO <code>link_rssi</code></th><th class="n">PPO with teammates</th><th class="n">Oracle</th></tr></thead>
+<tbody>
+<tr><td>Normal</td><td>100&nbsp;ms</td><td>RSSI 0.9432</td><td class="n">+0.0008 to +0.0010</td><td class="n">+0.0007 to +0.0010</td><td class="n">+0.009</td></tr>
+<tr><td>Normal</td><td>60&nbsp;ms</td><td>round robin 0.9363</td><td class="n">&minus;0.0002 to +0.0011</td><td class="n">+0.0012 to +0.0017</td><td class="n">+0.011</td></tr>
+<tr><td>Hard</td><td>100&nbsp;ms</td><td>RSSI+team 0.8737</td><td class="n">&minus;0.0002 to +0.0005</td><td class="n">+0.0001 to +0.0009</td><td class="n">+0.017</td></tr>
+<tr><td>Hard</td><td>60&nbsp;ms</td><td>round robin 0.8536</td><td class="n">+0.0029 to +0.0035</td><td class="n">+0.0043 to +0.0046</td><td class="n">+0.026</td></tr>
+</tbody></table></div>
+<p>PPO with teammates remains ahead in all four settings (one seed is level in the hard, 100&nbsp;ms case), but by only +0.001 to +0.005. The teammate input helps most at 60&nbsp;ms, where sharing matters most.</p>
+</section>
+
+<section id="s9">
+<h2 class="sec">9&nbsp;&nbsp;Measured Camera Accuracy</h2>
+<p>The project plan assumed 75% accuracy on board and 95% at the edge. To obtain measured values we rendered camera frames of obstacles at 324 &times; 244 greyscale pixels, the resolution of the AI deck camera, each labelled with one of four classes: no obstacle within 2&nbsp;m, or nearest obstacle to the left, centre or right. Isaac's RTX camera rendering crashed on this machine's GPU driver, so the frames were produced with a small ray-caster written in PyTorch (<code>perception/render.py</code>). A normal scene set and a harder one were generated.</p>
+<div class="tw"><table>
+<caption><b>Table 14.</b> Test accuracy, mean of three training seeds (<code>runs/camera/results.json</code>, <code>runs/camera_hard/results.json</code>).</caption>
+<thead><tr><th>Model</th><th class="n">Parameters</th><th class="n">Normal scenes</th><th class="n">Hard scenes</th></tr></thead>
+<tbody>
+<tr><td>Most frequent class</td><td class="n">&ndash;</td><td class="n">60.2%</td><td class="n">42.6%</td></tr>
+<tr><td>Onboard &ldquo;tiny&rdquo; (61 &times; 81 input)</td><td class="n">15,444</td><td class="n">91.0%</td><td class="n">80.9%</td></tr>
+<tr><td>Onboard &ldquo;budget&rdquo; (122 &times; 162 input)</td><td class="n">245,988</td><td class="n">93.4%</td><td class="n">84.6%</td></tr>
+<tr><td>Edge (full 244 &times; 324 input)</td><td class="n">2,474,084</td><td class="n">95.4%</td><td class="n">89.5%</td></tr>
+</tbody></table></div>
+<p>The measured gap between onboard and edge is 2.0 percentage points on normal scenes and 4.9 on hard scenes, not the 20 points assumed in the plan. The JPEG-encoded frames averaged 9.7&nbsp;KB (normal) and 10.9&nbsp;KB (hard), close to the assumed 12&nbsp;KB.</p>
+<p>With these accuracies and a single drone in the apartment at 60&nbsp;ms, every reasonable method lies within about 0.003 of the others. PPO with RSSI was +0.001 to +0.003 over the best rule on the walk with normal scenes, and &minus;0.001 to +0.001 with hard scenes. Always onboard was only 0.006 (normal) and 0.025 (hard) below the best rule. Once the onboard model is nearly as accurate as the edge model, the offload decision matters much less.</p>
+</section>
+
+<section id="s10">
+<h2 class="sec">10&nbsp;&nbsp;Ground Stations</h2>
+<p>The project plan listed a mobile relay robot as a possible extension. On 30 November three studies were carried out on where the access point and edge server should be located. None of them can be checked on the real walk, which was recorded with a single stationary laptop.</p>
+
+<h3>10.1&nbsp;&nbsp;Several fixed stations</h3>
+<p>In this model (<code>isaac/stations_env.py</code>) every station behaves like the measured laptop. Each drone uses its nearest station, and its link is replayed from the map recording of the spot whose distance from the desk best matches the drone's distance to that station. Drones on the same station share airtime and the edge queue; drones on different stations do not interact. The teammate input becomes the share of other drones on the same station that offloaded. Stations are placed at the desk (4,&nbsp;2), then the living room (9.5,&nbsp;8.0), then the kitchen (10.0,&nbsp;3.0). Each cell in Table&nbsp;15 has three PPO seeds and 2,800 (teams of five) or 1,536 (teams of three) drones in evaluation.</p>
+<div class="tw"><table>
+<caption><b>Table 15.</b> Fixed stations in the apartment, generated walks (<code>runs/isaac/eval_st{1,2,3}_t{5,3}_d{100,60}</code>). Always onboard is 0.750 in every cell.</caption>
+<thead><tr><th class="c">Stations</th><th class="c">Team</th><th class="n">Deadline (ms)</th><th>Best rule</th><th class="n">PPO with teammates</th><th class="n">PPO &minus; rule</th><th class="n">Oracle</th></tr></thead>
+<tbody>
+<tr><td class="c">1</td><td class="c">5</td><td class="n">100</td><td>RSSI+team 0.801</td><td class="n">0.809&ndash;0.812</td><td class="n">+0.008 to +0.011</td><td class="n">0.862</td></tr>
+<tr><td class="c">2</td><td class="c">5</td><td class="n">100</td><td>probe 0.857</td><td class="n">0.870&ndash;0.871</td><td class="n">+0.013 to +0.014</td><td class="n">0.925</td></tr>
+<tr><td class="c">3</td><td class="c">5</td><td class="n">100</td><td>probe 0.903</td><td class="n">0.909&ndash;0.910</td><td class="n">+0.006 to +0.007</td><td class="n">0.940</td></tr>
+<tr><td class="c">1</td><td class="c">5</td><td class="n">60</td><td>round robin 0.770</td><td class="n">0.773&ndash;0.774</td><td class="n">+0.003 to +0.004</td><td class="n">0.815</td></tr>
+<tr><td class="c">2</td><td class="c">5</td><td class="n">60</td><td>round robin 0.783</td><td class="n">0.794&ndash;0.797</td><td class="n">+0.012 to +0.014</td><td class="n">0.866</td></tr>
+<tr><td class="c">3</td><td class="c">5</td><td class="n">60</td><td>probe 0.808</td><td class="n">0.815&ndash;0.821</td><td class="n">+0.008 to +0.014</td><td class="n">0.893</td></tr>
+<tr class="grp"><td class="c">1</td><td class="c">3</td><td class="n">100</td><td>RSSI+team 0.841</td><td class="n">0.845&ndash;0.847</td><td class="n">+0.004 to +0.006</td><td class="n">0.905</td></tr>
+<tr><td class="c">2</td><td class="c">3</td><td class="n">100</td><td>probe 0.906</td><td class="n">0.922</td><td class="n">+0.016</td><td class="n">0.945</td></tr>
+<tr><td class="c">3</td><td class="c">3</td><td class="n">100</td><td>probe 0.934</td><td class="n">0.937&ndash;0.938</td><td class="n">+0.004</td><td class="n">0.948</td></tr>
+<tr><td class="c">1</td><td class="c">3</td><td class="n">60</td><td>round robin 0.783</td><td class="n">0.788&ndash;0.792</td><td class="n">+0.005 to +0.009</td><td class="n">0.839</td></tr>
+<tr><td class="c">2</td><td class="c">3</td><td class="n">60</td><td>RSSI+team 0.812</td><td class="n">0.825&ndash;0.827</td><td class="n">+0.014 to +0.015</td><td class="n">0.896</td></tr>
+<tr><td class="c">3</td><td class="c">3</td><td class="n">60</td><td>probe 0.847</td><td class="n">0.857&ndash;0.860</td><td class="n">+0.010 to +0.013</td><td class="n">0.916</td></tr>
+</tbody></table></div>
+<figure class="fig" id="fig3">
+<div class="legend"><span><span class="key o"></span>Hindsight oracle</span><span><span class="key"></span>PPO with teammate input</span><span><span class="key g"></span>Best tuned rule</span></div>
+<div id="stfig" role="img" aria-label="Mean reward against number of fixed stations for teams of five and three at 100 ms. All three methods rise with more stations; PPO lies above the best tuned rule at every station count and below the oracle."></div>
+<figcaption><b>Figure 3.</b> Effect of adding fixed stations at a 100&nbsp;ms deadline. For PPO the best of three seeds is drawn; the seed spread is below 0.004.</figcaption>
+</figure>
+<p>Adding stations is the largest single improvement: with five drones at 100&nbsp;ms the best rule rises from 0.80 to 0.86 to 0.90. PPO exceeded the best rule in all 12 cells, by more than the confidence interval on every seed. The margin is largest with two stations (+0.012 to +0.016). With three stations at 100&nbsp;ms there is less contention and less to learn; at 60&nbsp;ms three stations still leave a margin close to the two-station value. These are simulated walks in a distance-based model, so the one-station results here should not be compared directly with the recorded-walk results in Section&nbsp;8.</p>
+
+<h3>10.2&nbsp;&nbsp;One mobile station in the arena</h3>
+<p>In the arena layout (walls and zones, drops disabled, 60&nbsp;s episodes, 100&nbsp;ms, teams of five), one ground robot carries the access point and edge server and drives at up to 1&nbsp;m/s without passing through walls (<code>isaac/mobile_env.py</code>). We compared a static robot at the dock, a scripted robot that drives toward the team's centre and stops 2&nbsp;m short, and a robot driven by its own PPO policy (<code>isaac/train_station.py</code>) whose reward is the team's mean reward.</p>
+<div class="tw"><table>
+<caption><b>Table 16.</b> Mobile station in the arena, 2,800 drones &times; 2 episodes (<code>runs/isaac/eval_mob_*</code>). The station-PPO row uses a drone PPO retrained with the station policy frozen.</caption>
+<thead><tr><th>Station</th><th class="n">Best rule</th><th class="n">Drone PPO with teammates</th><th class="n">Oracle</th></tr></thead>
+<tbody>
+<tr><td>Static (dock)</td><td class="n">map rule 0.776</td><td class="n">0.774&ndash;0.778</td><td class="n">0.820</td></tr>
+<tr><td>Scripted follow</td><td class="n">map rule 0.791</td><td class="n">0.784&ndash;0.786</td><td class="n">0.834</td></tr>
+<tr><td>Station PPO, seeds 0 / 1 / 2</td><td class="n">0.776 / 0.761 / 0.774</td><td class="n">0.779 / 0.766 / 0.774</td><td class="n">0.818 / 0.814 / 0.817</td></tr>
+</tbody></table></div>
+<p>Following the team raised both the best rule and the oracle by about 0.015. The learned station did not outperform the follow script; its results lie near the static level, and even the oracle scores lower with it, indicating that it chose worse positions. In this layout the drone PPO tied or trailed the map rule, which knows the zones.</p>
+
+<h3>10.3&nbsp;&nbsp;One mobile station in the apartment</h3>
+<p>The study was repeated in the apartment with the ESP32-based link, a 100&nbsp;ms deadline and 60&nbsp;s episodes. The fixed route is a predetermined loop through the rooms at 0.5&nbsp;m/s, identical in every episode.</p>
+<div class="tw"><table>
+<caption><b>Table 17.</b> One mobile station in the apartment (<code>runs/isaac/eval_mapt_*</code>). The best rule is the RSSI+team rule in every row.</caption>
+<thead><tr><th>Station</th><th class="c">Team</th><th class="n">Best rule</th><th>Drone PPO</th><th class="n">Oracle</th></tr></thead>
+<tbody>
+<tr><td>Static (desk)</td><td class="c">5</td><td class="n">0.804</td><td>0.808&ndash;0.810 (route-trained 0.813&ndash;0.814)</td><td class="n">0.862</td></tr>
+<tr><td>Fixed route</td><td class="c">5</td><td class="n">0.797</td><td>route-trained 0.807&ndash;0.810</td><td class="n">0.867</td></tr>
+<tr><td>PPO station</td><td class="c">5</td><td class="n">0.807&ndash;0.809</td><td>route-trained 0.816&ndash;0.817; retrained 0.811&ndash;0.812</td><td class="n">0.865&ndash;0.868</td></tr>
+<tr class="grp"><td>Static (desk)</td><td class="c">3</td><td class="n">0.845</td><td>0.847&ndash;0.849</td><td class="n">0.904</td></tr>
+<tr><td>Fixed route</td><td class="c">3</td><td class="n">0.855</td><td>0.858&ndash;0.860</td><td class="n">0.917</td></tr>
+<tr><td>PPO station</td><td class="c">3</td><td class="n">0.853&ndash;0.859</td><td>route-trained 0.861&ndash;0.864; retrained 0.860&ndash;0.864</td><td class="n">0.912&ndash;0.919</td></tr>
+</tbody></table></div>
+<p>A moving station helped only slightly: the best five-drone score was 0.816&ndash;0.817 with the PPO station against 0.808&ndash;0.814 for a static one. A second fixed station is worth considerably more (0.870 with five drones, 0.922 with three). With five drones the fixed route lowered the best rule (0.797 against 0.804), although the drone PPO trained on that route compensated. Retraining the drone PPO with the station PPO frozen did not help: 0.811&ndash;0.812 against 0.816&ndash;0.817. The drone PPO matched to each setting exceeded the best rule in every row, by +0.002 to +0.013.</p>
+<p>In the recorded 60&nbsp;s episode, the PPO-driven station remained on average 2.0&nbsp;m from the desk, compared with 4.3&nbsp;m for the fixed route. In two of the six teams it stayed within 1&nbsp;m of the desk; in the others it moved up to 5.2&nbsp;m away. It therefore moves less than the route, and its gain over a static station is small (the best rule rises by 0.003 to 0.006).</p>
+</section>
+
+<section id="s11">
+<h2 class="sec">11&nbsp;&nbsp;Summary of Findings</h2>
+<p>Figure&nbsp;4 collects the main comparisons between PPO and the best tuned rule, and Table&nbsp;18 states the status of each claim.</p>
+<figure class="fig" id="fig4">
+<div class="legend"><span><span class="key"></span>Tested on the recorded walk</span><span><span class="key sim"></span>Tested in simulation only</span></div>
+<div class="dots" id="dots"></div>
+<div class="axis" id="axis"></div>
+<figcaption><b>Figure 4.</b> PPO minus the best tuned rule in the main comparisons, one dot per training seed (reward per tick). Filled dots were tested on the recorded walk; open dots only in simulation. Values are read from the result files by <code>make_figures.py</code>.</figcaption>
+</figure>
+<div class="tw"><table>
+<caption><b>Table 18.</b> Claims and their status. All margins are PPO minus the best tuned rule, three seeds.</caption>
+<thead><tr><th style="width:56%">Statement</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>PPO learns a near-oracle offload switch from pings (Stage&nbsp;1)</td><td>Supported</td></tr>
+<tr><td>PPO outperforms a well-tuned rule for one drone using pings only</td><td>Not supported</td></tr>
+<tr><td>Randomised training outperforms a rule re-tuned to the actual network</td><td>Not supported (1 win in 14)</td></tr>
+<tr><td>PPO learns a position-dependent link map and outperforms rules without a map</td><td>Supported in simulation</td></tr>
+<tr><td>PPO outperforms a rule that is given the full map</td><td>Not supported</td></tr>
+<tr><td>The learned map survives a moved zone</td><td>Not supported</td></tr>
+<tr><td>Pings miss real bandwidth drops</td><td>Supported by the ESP32 data</td></tr>
+<tr><td>PPO outperforms the best tuned rule on the recorded walk, one drone</td><td>Small (+0.004 to +0.005; Isaac apartment training, RSSI input)</td></tr>
+<tr><td>PPO trained on generated worlds transfers to the real apartment</td><td>Not supported (too cautious)</td></tr>
+<tr><td>Position inputs help on the real walk</td><td>Not supported</td></tr>
+<tr><td>Teammate-aware PPO outperforms team rules on the walk, 3 drones</td><td>Supported (+0.004 to +0.008 at 100&nbsp;ms; +0.006 to +0.007 at 60&nbsp;ms)</td></tr>
+<tr><td>Teammate-aware PPO outperforms team rules on the walk, 5 drones, 100&nbsp;ms</td><td>Supported (+0.022 to +0.023)</td></tr>
+<tr><td>Same with 5 drones at 60&nbsp;ms</td><td>Not supported (mixed)</td></tr>
+<tr><td>Same with measured accuracies, 3 drones</td><td>Supported but small (+0.001 to +0.005)</td></tr>
+<tr><td>Measured onboard/edge accuracy gap is large</td><td>Not supported (2.0 and 4.9 points)</td></tr>
+<tr><td>PPO outperforms the best rule with 1, 2 or 3 fixed stations</td><td>Supported in simulation (12 of 12 cells)</td></tr>
+<tr><td>A mobile station outperforms a static one by a large margin</td><td>Not supported</td></tr>
+<tr><td>A learned station outperforms simple placement</td><td>Not supported</td></tr>
+<tr><td>Any of these results holds on a real flying drone</td><td>Untested</td></tr>
+</tbody></table></div>
+<p>Two observations run through these results. First, the setting determines more than the method: for a single drone, calibrating a rule to the actual location (for example, choosing the RSSI threshold) was worth more than any change of algorithm. Second, PPO pulled clearly ahead only when the correct decision depended on information that a fixed threshold cannot express, such as the behaviour of teammates or the load on a station.</p>
+</section>
+
+<section id="s12">
+<h2 class="sec">12&nbsp;&nbsp;Limitations</h2>
+<ul>
+<li><b>No hardware.</b> No result has been tested on a Crazyflie. The recorded walk is a person carrying an ESP32 board at chest height, not a drone.</li>
+<li><b>One location and one session.</b> All recordings come from one apartment, one evening, one board and one laptop hotspot, on 2.4&nbsp;GHz only. No recordings were made with other devices loading the same channel, so contention has not been measured.</li>
+<li><b>Remaining placeholders.</b> The 100&nbsp;ms deadline (10&nbsp;Hz), the 35&nbsp;ms onboard inference time and the 8&nbsp;ms capture time were never measured on hardware. The ESP32 radio stands in for the AI deck radio.</li>
+<li><b>Rendered frames.</b> The camera accuracies are based on simple rendered scenes rather than real camera images, and the onboard models were not run on the AI deck's GAP8 processor; their latency there is an estimate.</li>
+<li><b>Small margins.</b> Most advantages are below 0.01 reward per tick. They are consistent across seeds and exceed their confidence intervals, but they are small.</li>
+<li><b>Multi-drone tests reuse one walk.</b> Teammates on the walk replay the same three loops from different start points; only one real walk exists.</li>
+<li><b>Station studies are simulation only.</b> The multi-station and mobile-station results use a distance-based model derived from the single-laptop recordings.</li>
+</ul>
+</section>
+
+<section id="s13">
+<h2 class="sec">13&nbsp;&nbsp;Future Work</h2>
+<ul>
+<li>Hardware flights, if hardware becomes available: the real control rate, onboard latency on the AI deck, and the AI deck's own radio.</li>
+<li>A second walk recording, and recordings with other traffic on the channel.</li>
+<li>Mixed deadlines within a team (not started; this requires per-drone deadlines in the environment, inputs, oracle and walk replay).</li>
+<li>Isaac RTX camera frames, currently blocked by a driver crash.</li>
+<li>The explainer film (about 36 minutes) does not yet include chapters for the multi-station and apartment mobile-station results, and the presentation slides require the same additions.</li>
+</ul>
+</section>
+
+<section id="refs">
+<h2 class="sec">References</h2>
+<ol class="refs">
+<li id="r1">J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, &ldquo;Proximal Policy Optimization Algorithms,&rdquo; arXiv:1707.06347, 2017.</li>
+<li id="r2">A. Raffin, A. Hill, A. Gleave, A. Kanervisto, M. Ernestus and N. Dormann, &ldquo;Stable-Baselines3: Reliable Reinforcement Learning Implementations,&rdquo; <i>Journal of Machine Learning Research</i>, vol. 22, no. 268, pp. 1&ndash;8, 2021.</li>
+<li id="r3">A. Serrano-Mu&ntilde;oz, D. Chrysostomou, S. B&oslash;gh and N. Arana-Arexolaleiba, &ldquo;skrl: Modular and Flexible Library for Reinforcement Learning,&rdquo; <i>Journal of Machine Learning Research</i>, vol. 24, no. 254, pp. 1&ndash;9, 2023.</li>
+<li id="r4">M. Towers et al., &ldquo;Gymnasium: A Standard Interface for Reinforcement Learning Environments,&rdquo; arXiv:2407.17032, 2024.</li>
+<li id="r5">M. Mittal et al., &ldquo;Orbit: A Unified Simulation Framework for Interactive Robot Learning Environments,&rdquo; <i>IEEE Robotics and Automation Letters</i>, vol. 8, no. 6, pp. 3740&ndash;3747, 2023.</li>
+</ol>
+</section>
+
+<section id="appA" class="appendix">
+<h2 class="sec">Appendix A&nbsp;&nbsp;Reproducing the Results</h2>
+<p>Stage&nbsp;1 and the trace replays use the conda environment <code>mrs</code>; Isaac Lab uses <code>isaaclab</code>. Isaac scripts are run from the Isaac Lab checkout with <code>./isaaclab.sh -p</code>.</p>
+<pre># Stage 1
+conda activate mrs
+python scripts/train.py --timesteps 1000000   # exact command of any saved run: scripts/show_command.py
+python scripts/evaluate.py --run runs/drops_medium
+python scripts/generalization.py
+
+# Trace replay and generated worlds
+python scripts/trace_replay.py train --obs link_rssi --deadline 60 \
+    --seed 0 [--world random]
+python scripts/trace_replay.py eval --deadline 60 [--world random]
+
+# Isaac Lab (from ~/Drone/IsaacLab)
+./isaaclab.sh -p ~/Desktop/MRS_Project/isaac/train.py --obs link_rssi --seed 0 \
+    --set '{"layout": "apartment", "episode": {"deadline_ms": 60}}'
+./isaaclab.sh -p ~/Desktop/MRS_Project/isaac/evaluate.py \
+    --ppo r=runs/isaac/apt_d60_link_rssi_s0 \
+    --set '{"layout": "apartment", "episode": {"deadline_ms": 60}}'
+
+# Recorded walk with Isaac policies (CPU, plain python in the isaaclab env)
+CUDA_VISIBLE_DEVICES= python isaac/flight_eval.py --deadline 60 \
+    --rules apt=runs/isaac/eval_apt_d60_v2 --ppo r=runs/isaac/apt_d60_link_rssi_s0</pre>
+<p>Every run folder stores its resolved configuration. Evaluations write <code>results.md</code> and <code>results.json</code> (Isaac) or <code>results.txt</code> (walk). The later experiment queues are <code>scripts/queue_2026_11_30.sh</code>, <code>scripts/queue_stations.sh</code> and <code>scripts/queue_mobile_apt.sh</code>; they skip completed steps. In total the project holds 11 Stage&nbsp;1 models, 42 trace-replay PPO runs, 214 drone PPO runs in Isaac Lab, 9 station PPO runs and 3 reward-model diagnostics.</p>
+</section>
+
+<section id="appB">
+<h2 class="sec">Appendix B&nbsp;&nbsp;Verification of Results</h2>
+<p>Every number in this report was read again from the saved result files on 9 December 2026 rather than copied from working notes. The ESP32 statistics were recomputed from the raw CSV files with the project's own loader (<code>offload/traces.py</code>). The figures are drawn from values that <code>make_figures.py</code> reads directly from the result files. The latency curve was recomputed from <code>offload/link.py</code>. Model sizes, training lengths and seeds were read from each run's saved configuration or model file. Where the working notes disagreed with the files, the file values are used.</p>
+<p>Two statements could not be re-checked from files and rest on the project notes: the crash of Isaac's RTX rendering on this machine's GPU driver, and the instructor's message about hardware availability on 25 November 2026.</p>
+</section>
+
+<hr class="end">
+<p class="note">Sanbaj Ansari and Abhijeet Pandey. <i>Adaptive Edge Offloading for Resource-Constrained Aerial Swarms</i>, project report, 9 December 2026.</p>
+</article>
+
+<script>
+{
+const N = /*NUMBERS*/null;
+const fmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(3);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Figure 4: summary dots
+const lo = -0.03, hi = 0.035, X = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
+document.getElementById('dots').innerHTML = N.summary.map(r => {
+  const s = r.seeds, a = Math.min(...s), b = Math.max(...s), k = r.real_walk ? '' : 's';
+  const tip = esc(r.label) + ': ' + s.map(fmt).join(', ') + ' (interval up to ±' + r.ci_max.toFixed(3) + ')';
+  return `<div class="drow"><span>${esc(r.label)}</span><div class="t"><span class="z" style="left:${X(0)}"></span><i class="${k}" style="left:${X(a)};width:calc(${X(b)} - ${X(a)})"></i>${s.map(v => `<b class="${k}" style="left:${X(v)}" title="${tip}"></b>`).join('')}</div></div>`;
+}).join('');
+document.getElementById('axis').innerHTML = '<span></span><div class="t">' + [-0.02, -0.01, 0, 0.01, 0.02, 0.03].map(v => `<span style="left:${X(v)}">${v === 0 ? '0' : fmt(v).replace(/0$/, '')}</span>`).join('') + '</div>';
+
+// Figure 2: ESP32 per spot
+const E = v => (Math.min(v, 80) / 80 * 100).toFixed(2) + '%';
+document.getElementById('esp').innerHTML = N.spots.map(r => {
+  const right = r.xfer_med > 55;
+  const lab = `${r.xfer_med.toFixed(0)} ms, ${r.rssi_med < 0 ? '−' : ''}${Math.abs(r.rssi_med)} dBm`;
+  const pos = right ? `right:calc(100% - ${E(r.xfer_med)} + 12px)` : `left:calc(${E(r.xfer_med)} + 12px)`;
+  return `<div class="drow"><span>${esc(r.spot)}</span><div class="t"><i class="p" style="left:${E(r.ping_med)};width:calc(${E(r.xfer_med)} - ${E(r.ping_med)})"></i><b class="p" style="left:${E(r.ping_med)}" title="${esc(r.spot)}: ping ${r.ping_med} ms"></b><b style="left:${E(r.xfer_med)}" title="${esc(r.spot)}: transfer ${r.xfer_med} ms, ${Math.round(r.xfer_over50 * 100)}% over 50 ms"></b><span class="vl" style="${pos}">${lab}</span></div></div>`;
+}).join('');
+document.getElementById('espaxis').innerHTML = '<span></span><div class="t">' + [0, 20, 40, 60, 80].map(v => `<span style="left:${E(v)}">${v} ms</span>`).join('') + '</div>';
+
+const svgOf = (W, H, s) => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}</svg>`;
+
+// Figure 1: latency model
+const lat = document.getElementById('latfig');
+const drawLat = () => {
+  const W = Math.max(300, lat.clientWidth), H = Math.round(Math.min(260, W * 0.4)), L = 52, R = 12, T = 12, B = 40;
+  const qx = q => L + (q - 0.3) / 0.7 * (W - L - R), my = m => T + (1 - m / 250) * (H - T - B);
+  const M = N.latency_model; let s = '';
+  [0, 50, 100, 150, 200, 250].forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${my(v)}" y2="${my(v)}" stroke="var(--rule)"/><text x="${L - 6}" y="${my(v) + 4}" text-anchor="end">${v}</text>`; });
+  [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(q => s += `<text x="${qx(q)}" y="${H - 22}" text-anchor="middle">${q.toFixed(1)}</text>`);
+  s += `<text x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle">Link quality q</text>`;
+  const cy = (T + H - B) / 2;
+  s += `<text x="12" y="${cy}" text-anchor="middle" transform="rotate(-90 12 ${cy})">Median latency (ms)</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${my(100)}" y2="${my(100)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text class="lab" x="${W - R - 4}" y="${my(100) - 6}" text-anchor="end">100 ms deadline</text>`;
+  s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" points="${M.q.map((q, i) => qx(q) + ',' + my(M.median_ms[i])).join(' ')}"/>`;
+  M.q.forEach((q, i) => s += `<circle cx="${qx(q)}" cy="${my(M.median_ms[i])}" r="7" fill="transparent"><title>q = ${q}: median ${M.median_ms[i]} ms; ${Math.round(M.miss_100[i] * 100)}% miss 100 ms</title></circle>`);
+  lat.innerHTML = svgOf(W, H, s);
+};
+
+// Figure 3: stations
+const fig = document.getElementById('stfig');
+const ser = [['oracle', 'Oracle', 'var(--ora)'], ['ppo_max', 'PPO', 'var(--ink)'], ['rule', 'Best rule', 'var(--sim)']];
+const drawSt = () => {
+  const W = Math.max(300, fig.clientWidth), H = Math.round(Math.min(300, W * 0.5)), gap = 28, pw = (W - gap) / 2, top = 24, bot = 44, left = 40;
+  const y0 = 0.74, y1 = 0.96, Y = v => top + (1 - (v - y0) / (y1 - y0)) * (H - top - bot);
+  let s = '';
+  [5, 3].forEach((t, i) => {
+    const ox = i * (pw + gap), x0 = ox + (i ? 12 : left), x1 = ox + pw - 12, Xs = n => x0 + (n - 1) / 2 * (x1 - x0);
+    const rows = N.stations_d100.filter(r => r.team === t);
+    s += `<text class="lab" x="${(x0 + x1) / 2}" y="14" text-anchor="middle">Team of ${t}</text>`;
+    [0.75, 0.8, 0.85, 0.9, 0.95].forEach(v => { s += `<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/>`; if (!i) s += `<text x="${x0 - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`; });
+    [1, 2, 3].forEach(n => s += `<text x="${Xs(n)}" y="${H - 26}" text-anchor="middle">${n}</text>`);
+    ser.forEach(([k, name, c]) => {
+      s += `<polyline points="${rows.map(r => `${Xs(r.stations)},${Y(r[k])}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+      rows.forEach(r => s += `<circle cx="${Xs(r.stations)}" cy="${Y(r[k])}" r="4" fill="${c}" stroke="var(--bg)" stroke-width="2"><title>${name}, ${r.stations} station(s), team of ${t}: ${r[k].toFixed(3)}</title></circle>`);
+    });
+  });
+  s += `<text x="${W / 2}" y="${H - 4}" text-anchor="middle">Number of fixed stations</text>`;
+  fig.innerHTML = svgOf(W, H, s);
+};
+let lastW = -1;
+const redraw = () => { const w = lat.clientWidth; if (w !== lastW) { lastW = w; drawLat(); drawSt(); } };
+redraw();
+new ResizeObserver(redraw).observe(document.querySelector('.doc'));
+}
+</script>
+</body>
+</html>

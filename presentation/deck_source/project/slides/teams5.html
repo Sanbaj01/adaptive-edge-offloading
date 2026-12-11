@@ -1,0 +1,14 @@
+<section id="teams5" class="alt">
+<p class="eyebrow">Bigger teams · real accuracy · recorded walk</p>
+<h2>Bigger teams, bigger gains from learning</h2>
+<div class="mchart">
+<div class="mhead"><p style="width:560px"></p><p style="width:360px;text-align:right;padding-right:16px">← PPO worse</p><p style="width:360px;padding-left:16px">PPO better →</p></div>
+<div class="mrow"><p class="mlab">3 drones, 100 ms</p><div class="mneg"></div><div class="mpos"><div class="mbar b-ppo" style="width:86px"></div></div><p class="mval" style="color:var(--ppo)">+0.004 to +0.008</p></div>
+<div class="mrow"><p class="mlab">3 drones, measured accuracy</p><div class="mneg"></div><div class="mpos"><div class="mbar b-ppo" style="width:43px"></div></div><p class="mval" style="color:var(--ppo)">+0.001 to +0.005</p></div>
+<div class="mrow"><p class="mlab"><b>5 drones, 100 ms</b></p><div class="mneg"></div><div class="mpos"><div class="mbar b-ppo" style="width:324px"></div></div><p class="mval" style="color:var(--ppo)">+0.022 to +0.023 (3/3)</p></div>
+<div class="mrow"><p class="mlab">5 drones, 60 ms</p><div class="mneg"><div class="mbar b-rule" style="width:4px"></div></div><div class="mpos"></div><p class="mval" style="color:var(--muted)">−0.005 to +0.004 (tie)</p></div>
+</div>
+<p class="small">Teammate-aware PPO minus the best team rule, real walk, 3 training runs each. With 5 drones at 60 ms, offloading rarely pays even for the oracle (33%).</p>
+<p class="pg">16</p>
+<aside>Then we pushed the team result further. With the measured camera accuracy, teams of three still beat every team rule on the real walk, but by less, between 0.001 and 0.005, because thinking onboard is now almost as good. With five drones sharing one WiFi at the 100 millisecond deadline, teammate-aware PPO beat the best rule by 0.022 on all three runs: the largest real-data win in the whole project, about three times the three-drone margin. Crowding makes simple rules worse, and PPO adapts. At 60 milliseconds with five drones it was a tie, because offloading rarely pays at all.</aside>
+</section>

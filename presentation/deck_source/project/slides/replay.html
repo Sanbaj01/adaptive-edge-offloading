@@ -1,0 +1,27 @@
+<section id="replay" class="alt">
+<p class="eyebrow">Replaying real WiFi · 60 ms deadline</p>
+<h2>Real walk: a signal-strength rule ties PPO</h2>
+<div style="display:flex;gap:64px">
+<div style="width:1080px;display:flex;flex-direction:column;gap:24px">
+<p class="small">Trained and tuned on the 13-spot map; tested on the recorded walk · bars start at 0.70</p>
+<div class="vbars" style="height:400px">
+<div class="vbar"><p class="val">0.736</p><div class="bar b-off" style="height:55px"></div></div>
+<div class="vbar"><p class="val">0.749</p><div class="bar b-on" style="height:74px"></div></div>
+<div class="vbar"><p class="val">0.850</p><div class="bar b-rule" style="height:228px"></div></div>
+<div class="vbar"><p class="val">0.851</p><div class="bar b-rule" style="height:230px"></div></div>
+<div class="vbar"><p class="val">0.868</p><div class="bar b-rule" style="height:255px"></div></div>
+<div class="vbar"><p class="val" style="font-size:24px">0.853–0.872</p><div class="bar b-ppo" style="height:251px"></div></div>
+<div class="vbar"><p class="val">0.927</p><div class="bar b-orc" style="height:345px"></div></div>
+</div>
+<div class="vlabels" style="margin-top:0"><p>Always offload</p><p>Always onboard</p><p>Probe rule</p><p>Map rule</p><p>RSSI rule</p><p>PPO + RSSI</p><p>Oracle*</p></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:32px">
+<div><h3 style="font-size:32px">RSSI rule</h3><p class="small">Offload if signal &gt; −77 dBm. Best rule.</p></div>
+<div><h3 style="font-size:32px">PPO, 3 runs</h3><p class="small">0.872, 0.870, 0.853: two slightly ahead, one behind. A tie.</p></div>
+<div><h3 style="font-size:32px">At 100 ms</h3><p class="small">Little to gain: always offload 0.911, best rule 0.925.</p></div>
+</div>
+</div>
+<p class="small">*Hindsight oracle: knows each photo’s actual send time.</p>
+<p class="pg">10</p>
+<aside>Next we replayed the real recordings in the simulator. Everything learned only from the 13-spot map; the walk was the test. With the normal 100 millisecond deadline there is little to gain: real WiFi was good enough almost everywhere, even always offloading got 0.911. So we used a stricter 60 millisecond deadline. Now the best rule is the simplest one with the right clue: offload whenever the signal is stronger than minus 77 dBm, 0.868. PPO with signal strength scored 0.872, 0.870 and 0.853 on its three runs: a tie, not a win. Once a rule uses the right clue and is tuned to the place, there is little left for learning.</aside>
+</section>

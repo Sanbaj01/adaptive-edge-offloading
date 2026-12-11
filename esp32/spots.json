@@ -1,0 +1,61 @@
+{
+ "units": "metres",
+ "origin": "desk (laptop / base station)",
+ "x": "east (right on floor plan)",
+ "y": "south (down on floor plan)",
+ "scale_m_per_px": 0.018186046511627908,
+ "spots": {
+  "desk": [
+   0.0,
+   0.0
+  ],
+  "closet_corner": [
+   -1.91,
+   1.27
+  ],
+  "center_bed": [
+   -0.45,
+   2.27
+  ],
+  "window_corner": [
+   -1.91,
+   4.09
+  ],
+  "door_corner": [
+   1.09,
+   3.46
+  ],
+  "outside_door": [
+   3.27,
+   3.55
+  ],
+  "outside_island": [
+   5.18,
+   3.46
+  ],
+  "outside_main_door": [
+   4.09,
+   -0.64
+  ],
+  "outside_pantry_corner": [
+   7.0,
+   -0.27
+  ],
+  "outside_door_stive": [
+   7.0,
+   2.09
+  ],
+  "outside_tv_table": [
+   3.73,
+   6.0
+  ],
+  "outside_sofa": [
+   6.27,
+   7.0
+  ],
+  "Outside_patio": [
+   5.91,
+   9.18
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+
+=== deadline 60 ms, trained on random worlds: flight replay (20 seeds x 3 loops), mean reward per tick ===
+reference = best non-learning rule: map rule (surveyed apartment)
+method                                                          reward  offload   vs reference (95% CI)
+always onboard                                                  0.7486     0.0%   -0.1020 ± 0.0016
+always offload                                                  0.7364   100.0%   -0.1142 ± 0.0010
+ping threshold (<1.2 ms, feat 1)                                0.7486     0.0%   -0.1020 ± 0.0016
+probe rule (9/60 ms, retest 20)                                 0.8501    66.2%   -0.0005 ± 0.0010
+rssi rule (> -62 dBm)                                           0.7950    23.1%   -0.0556 ± 0.0012
+map rule (surveyed apartment)                                   0.8506    72.3%   +0.0000 ± 0.0000
+hindsight oracle                                                0.9273    89.1%   +0.0766 ± 0.0009
+PPO link s0                                                     0.8009    27.6%   -0.0498 ± 0.0013
+PPO link s1                                                     0.8193    39.3%   -0.0313 ± 0.0011
+PPO link s2                                                     0.7656     9.1%   -0.0851 ± 0.0015
+PPO link_rssi s0                                                0.8377    46.8%   -0.0129 ± 0.0017
+PPO link_rssi s1                                                0.8411    48.9%   -0.0096 ± 0.0011
+PPO link_rssi s2                                                0.8444    51.2%   -0.0062 ± 0.0012
+PPO link_posenc s0                                              0.7656     9.1%   -0.0851 ± 0.0015
+PPO link_posenc s1                                              0.8163    36.1%   -0.0344 ± 0.0013
+PPO link_posenc s2                                              0.8388    55.2%   -0.0119 ± 0.0011
+PPO link_rssi_posenc s0                                         0.8453    51.2%   -0.0053 ± 0.0013
+PPO link_rssi_posenc s1                                         0.8211    37.6%   -0.0296 ± 0.0012
+PPO link_rssi_posenc s2                                         0.8196    39.1%   -0.0311 ± 0.0011
+map rule, pos noise 1 m                                         0.8436    70.8%   -0.0070 ± 0.0041
+PPO link_posenc s0, pos noise 1 m                               0.7722    12.1%   -0.0785 ± 0.0053
+PPO link_posenc s1, pos noise 1 m                               0.8294    44.0%   -0.0212 ± 0.0047
+PPO link_posenc s2, pos noise 1 m                               0.8403    53.8%   -0.0103 ± 0.0059
+PPO link_rssi_posenc s0, pos noise 1 m                          0.8486    53.9%   -0.0021 ± 0.0027
+PPO link_rssi_posenc s1, pos noise 1 m                          0.8202    37.2%   -0.0305 ± 0.0031
+PPO link_rssi_posenc s2, pos noise 1 m                          0.8258    41.6%   -0.0248 ± 0.0031
+map rule, pos noise 2 m                                         0.8275    66.9%   -0.0232 ± 0.0067
+PPO link_posenc s0, pos noise 2 m                               0.7811    16.7%   -0.0696 ± 0.0058
+PPO link_posenc s1, pos noise 2 m                               0.8282    44.0%   -0.0225 ± 0.0042
+PPO link_posenc s2, pos noise 2 m                               0.8447    55.7%   -0.0060 ± 0.0036
+PPO link_rssi_posenc s0, pos noise 2 m                          0.8463    53.2%   -0.0044 ± 0.0024
+PPO link_rssi_posenc s1, pos noise 2 m                          0.8298    42.2%   -0.0208 ± 0.0038
+PPO link_rssi_posenc s2, pos noise 2 m                          0.8330    45.8%   -0.0176 ± 0.0049
+
+=== deadline 60 ms, trained on random worlds: held-out generated worlds (300 episodes), mean reward per tick ===
+reference = best non-learning rule: probe rule (9/60 ms, retest 20)
+method                                                          reward  offload   vs reference (95% CI)
+always onboard                                                  0.7502     0.0%   -0.0550 ± 0.0097
+always offload                                                  0.5352   100.0%   -0.2699 ± 0.0442
+ping threshold (<1.2 ms, feat 1)                                0.7502     0.0%   -0.0550 ± 0.0097
+probe rule (9/60 ms, retest 20)                                 0.8052    51.4%   +0.0000 ± 0.0000
+rssi rule (> -62 dBm)                                           0.7812    36.0%   -0.0239 ± 0.0095
+hindsight oracle                                                0.9075    78.7%   +0.1024 ± 0.0063
+PPO link s0                                                     0.8027    35.3%   -0.0025 ± 0.0059
+PPO link s1                                                     0.8082    42.7%   +0.0031 ± 0.0054
+PPO link s2                                                     0.7894    25.3%   -0.0157 ± 0.0070
+PPO link_rssi s0                                                0.8175    51.5%   +0.0124 ± 0.0053
+PPO link_rssi s1                                                0.8183    49.2%   +0.0131 ± 0.0050
+PPO link_rssi s2                                                0.8183    50.7%   +0.0131 ± 0.0049
+PPO link_posenc s0                                              0.7941    30.8%   -0.0111 ± 0.0064
+PPO link_posenc s1                                              0.8033    38.0%   -0.0018 ± 0.0060
+PPO link_posenc s2                                              0.8042    40.1%   -0.0009 ± 0.0056
+PPO link_rssi_posenc s0                                         0.8165    54.7%   +0.0113 ± 0.0055
+PPO link_rssi_posenc s1                                         0.8111    44.3%   +0.0059 ± 0.0060
+PPO link_rssi_posenc s2                                         0.8075    43.8%   +0.0024 ± 0.0060

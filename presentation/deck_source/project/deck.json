@@ -1,0 +1,69 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-30T01:40:00Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "Adaptive Edge Offloading for Small Drones — 15-min talk",
+  "order": [
+    "cover",
+    "problem",
+    "budget",
+    "scoring",
+    "roadmap",
+    "stage1",
+    "isaac",
+    "esp32",
+    "trace",
+    "replay",
+    "generated",
+    "apartment",
+    "teams",
+    "accuracy",
+    "stress",
+    "teams5",
+    "scorecard",
+    "takeaways",
+    "questions"
+  ],
+  "sections": {
+    "s1": {
+      "description": "The problem, the deadline, how we score and what we compare.",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Simulation: a simple Gymnasium simulator, then Isaac Lab.",
+      "start": "stage1"
+    },
+    "s3": {
+      "description": "Real WiFi: ESP32 recordings, trace replay, generated worlds and the Isaac apartment.",
+      "start": "esp32"
+    },
+    "s4": {
+      "description": "Teams sharing one WiFi, and measured camera accuracy.",
+      "start": "teams"
+    },
+    "s5": {
+      "description": "What worked, what didn't, and what's next.",
+      "start": "scorecard"
+    }
+  },
+  "faces": {
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    }
+  },
+  "designSystems": []
+}

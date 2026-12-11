@@ -1,0 +1,12 @@
+{
+ "name": "my_room",
+ "note": "laptop on desk in my room",
+ "start": 1794781908.8298376,
+ "hotspot": {
+  "ssid": "abhijeet",
+  "channel": 11,
+  "mode": "AP"
+ },
+ "labels": [],
+ "end": 1794781922.360005
+}

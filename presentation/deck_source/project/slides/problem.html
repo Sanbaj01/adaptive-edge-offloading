@@ -1,0 +1,19 @@
+<section id="problem">
+<p class="eyebrow">The problem</p>
+<h2>A palm-sized drone must spot obstacles 10 times a second</h2>
+<div class="cards">
+<div class="card on rise" style="--i:1">
+<h3>A · Think onboard</h3>
+<p class="big" style="color:var(--onboard)">≈ 35 ms</p>
+<p class="body">A small model on the drone’s own chip. Always on time, but less accurate (we first assumed 75%).</p>
+</div>
+<div class="card off rise" style="--i:2">
+<h3>B · Offload to the edge</h3>
+<p class="big" style="color:var(--offload)">48 ms – 1.4 s</p>
+<p class="body">Send the image over WiFi to a nearby server with a big model. Accurate (about 95%), but only useful if the answer comes back in time.</p>
+</div>
+</div>
+<p class="lead">For every image: which one? The drone can’t see how good the WiFi is right now. It only gets indirect clues.</p>
+<p class="pg">2</p>
+<aside>Our drone is a Crazyflie, a quadcopter that fits in your palm. Its chip is more like a calculator than a laptop. Every 100 milliseconds it gets a camera image and must answer: is there an obstacle, and is it left, centre or right? Option A is to think onboard: a small model, about 35 milliseconds, always on time, but less accurate. Option B is to offload: send the picture over WiFi to an edge server that runs a big, accurate model. When WiFi is good that takes about 48 milliseconds; when it’s bad, in our real recordings, up to 1.4 seconds. The catch: the drone cannot see the true WiFi quality. That decision, per image, is the whole project.</aside>
+</section>

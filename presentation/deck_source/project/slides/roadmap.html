@@ -1,0 +1,14 @@
+<section id="roadmap">
+<p class="eyebrow">Roadmap</p>
+<h2>Six steps, each one more realistic</h2>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+<div class="card rm rise" style="--i:1"><p class="small">Oct 25 · Stage 1</p><h3 style="font-size:36px">Simple simulator</h3><p class="body">Made-up WiFi patterns and hidden slow-downs (Gymnasium + PPO)</p></div>
+<div class="card rm rise" style="--i:2"><p class="small">Oct 28 · Stage 2</p><h3 style="font-size:36px">Isaac Lab arena</h3><p class="body">3D drone on patrol; WiFi set by walls, distance and interference zones</p></div>
+<div class="card off rm rise" style="--i:3"><p class="small">Nov 15 · Real WiFi</p><h3 style="font-size:36px">ESP32 recordings</h3><p class="body">13-spot map of an apartment plus a 3-loop walking “flight”</p></div>
+<div class="card off rm rise" style="--i:4"><p class="small">Nov 15</p><h3 style="font-size:36px">Replay + made-up worlds</h3><p class="body">Real traces in the simulator; random apartments built from them</p></div>
+<div class="card ppo rm rise" style="--i:5"><p class="small">Nov 25</p><h3 style="font-size:36px">Apartment in Isaac</h3><p class="body">Train in the rebuilt apartment, test on the recorded walk</p></div>
+<div class="card ppo rm rise" style="--i:6"><p class="small">Nov 25</p><h3 style="font-size:36px">Teams + real accuracy</h3><p class="body">3 drones share one WiFi; camera models measured</p></div>
+</div>
+<p class="pg">5</p>
+<aside>We went step by step, each time making the setting more realistic. A simple simulator first, then NVIDIA’s Isaac Lab with a real drone model, then real WiFi measured with an ESP32 board in an apartment, then replaying those recordings and generating new apartments from them, then the real apartment rebuilt inside Isaac, and finally teams of drones sharing one WiFi plus measured camera accuracies. One constraint: our professor told us no drone hardware is available for now, so everything is simulation plus real WiFi recordings.</aside>
+</section>

@@ -1,0 +1,12 @@
+{
+ "args": {
+  "obs": "link_posenc",
+  "num_envs": 1024,
+  "ticks": 1000,
+  "p_offload": 0.3,
+  "seed": 7,
+  "set": "{\"congestion\": {\"p_start\": 0.0}}"
+ },
+ "n_obs": 26,
+ "kind": "bandit"
+}

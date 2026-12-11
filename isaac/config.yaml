@@ -1,0 +1,46 @@
+# Stage 2 (Isaac Lab) settings. Loaded on top of config/default.yaml, so every
+# latency, accuracy and reward number is shared with Stage 1.
+#
+# Positions are env-local metres; the arena is [0, arena_m] x [0, arena_m].
+
+arena_m: 30.0
+altitude_m: 1.0
+
+# Base station (edge server's access point) and the link-quality map.
+radio:
+  base_xy: [1.0, 15.0]
+  range_m: 45.0           # PLACEHOLDER: distance where q reaches 0 in open air
+  exponent: 1.5           # q falls as (d / range)^exponent
+  wall_factor: 0.55       # PLACEHOLDER: q multiplier per wall between drone and base
+  noise: 0.03             # per-tick noise on q
+  # Walls as [xmin, xmax, ymin, ymax], 3 m tall.
+  walls:
+    - [10.0, 11.0, 4.0, 13.0]
+    - [18.0, 19.0, 17.0, 27.0]
+    - [22.0, 26.0, 6.0, 10.0]
+
+  # Interference zones as [x, y, radius]: inside one, frame bandwidth drops to
+  # zone_bandwidth_factor but the ping barely changes (e.g. a busy neighbouring
+  # access point). Placed in open, otherwise good-link parts of the patrol, so
+  # only position predicts them. PLACEHOLDER layout.
+  interference_zones:
+    - [4.0, 9.0, 2.5]
+    - [15.0, 22.0, 2.5]
+    - [9.0, 15.0, 2.0]
+  zone_bandwidth_factor: 0.3
+
+# Scripted patrol loop (flight is not learned). Each episode starts at a random
+# point on the loop, in a random direction, at a random speed.
+patrol:
+  waypoints: [[4, 15], [4, 3], [14, 2], [28, 3], [28, 28], [15, 28], [15, 15]]
+  speed_mps: [1.0, 2.0]
+  lateral_jitter_m: 0.8   # random sideways offset of the whole loop per episode
+
+# Same "medium" hidden bandwidth drops as runs/drops_medium.
+congestion:
+  p_start: 0.02
+
+# Observation: "link" = the 6 Stage 1 features (pings and offload history);
+# "link_pos" = those plus position and velocity, so the policy can learn where
+# the link is bad and anticipate it.
+obs_mode: link_pos

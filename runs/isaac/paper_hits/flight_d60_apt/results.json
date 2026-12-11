@@ -1,0 +1,77 @@
+{
+ "reference": "rssi_rule[apt] (> -77 dBm)",
+ "results": {
+  "always_onboard": {
+   "reward": 0.750496506690979,
+   "offload_rate": 0.0,
+   "deadline_hit_rate": 1.0,
+   "offload_hit_rate": NaN,
+   "diff_vs_ref": -0.1161816343665123,
+   "ci95": 0.00473948426684586
+  },
+  "always_offload": {
+   "reward": 0.7326498031616211,
+   "offload_rate": 1.0,
+   "deadline_hit_rate": 0.8885601957639059,
+   "offload_hit_rate": 0.8907947398513436,
+   "diff_vs_ref": -0.13402824103832245,
+   "ci95": 0.00725771442646578
+  },
+  "probe_rule[apt]": {
+   "reward": 0.8387107253074646,
+   "offload_rate": 0.8087687492370605,
+   "deadline_hit_rate": 0.9621970256169637,
+   "offload_hit_rate": 0.9542317983382622,
+   "diff_vs_ref": -0.027967460453510284,
+   "ci95": 0.0008005611905166929
+  },
+  "rssi_rule[apt] (> -77 dBm)": {
+   "reward": 0.8666781783103943,
+   "offload_rate": 0.7880658507347107,
+   "deadline_hit_rate": 0.978676418463389,
+   "offload_hit_rate": 0.9737373737373738,
+   "diff_vs_ref": 0.0,
+   "ci95": 0.0
+  },
+  "map_rule[apt]": {
+   "reward": 0.8569701313972473,
+   "offload_rate": 0.6574074029922485,
+   "deadline_hit_rate": 0.9872267842292786,
+   "offload_hit_rate": 0.9811386052950337,
+   "diff_vs_ref": -0.009707977063953876,
+   "ci95": 0.0018399215231568436
+  },
+  "ppo_apt_link_rssi_s0": {
+   "reward": 0.8705820441246033,
+   "offload_rate": 0.7427681088447571,
+   "deadline_hit_rate": 0.9853503704071045,
+   "offload_hit_rate": 0.9806106870229008,
+   "diff_vs_ref": 0.0039039254188537598,
+   "ci95": 0.0010702311804453941
+  },
+  "ppo_apt_link_rssi_s1": {
+   "reward": 0.8714987635612488,
+   "offload_rate": 0.7578630447387695,
+   "deadline_hit_rate": 0.9842626452445984,
+   "offload_hit_rate": 0.9796468123316372,
+   "diff_vs_ref": 0.004820612259209156,
+   "ci95": 0.0008292097327126158
+  },
+  "ppo_apt_link_rssi_s2": {
+   "reward": 0.8714901804924011,
+   "offload_rate": 0.7498977780342102,
+   "deadline_hit_rate": 0.9850531816482544,
+   "offload_hit_rate": 0.9804811620517476,
+   "diff_vs_ref": 0.004811881110072136,
+   "ci95": 0.0008971422588429362
+  },
+  "hindsight_oracle": {
+   "reward": 0.927686333656311,
+   "offload_rate": 0.8885602355003357,
+   "deadline_hit_rate": 1.0,
+   "offload_hit_rate": 1.0,
+   "diff_vs_ref": 0.06100814417004585,
+   "ci95": 0.0034412640079456024
+  }
+ }
+}

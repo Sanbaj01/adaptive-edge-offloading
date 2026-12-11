@@ -1,0 +1,16 @@
+<section id="generated">
+<p class="eyebrow">Made-up apartments · 60 ms deadline</p>
+<h2>Made-up worlds made PPO too careful</h2>
+<div class="mchart">
+<div class="mhead"><p style="width:560px"></p><p style="width:360px;text-align:right;padding-right:16px">← PPO worse</p><p style="width:360px;padding-left:16px">PPO better →</p></div>
+<div class="mrow rise" style="--i:1"><p class="mlab">New made-up apartments</p><div class="mneg"></div><div class="mpos"><div class="mbar b-ppo" style="width:300px"></div></div><p class="mval" style="color:var(--ppo)">+0.012 to +0.013</p></div>
+<div class="mrow rise" style="--i:2"><p class="mlab">The real recorded walk</p><div class="mneg"><div class="mbar b-bad" style="width:228px"></div></div><div class="mpos"></div><p class="mval" style="color:var(--bad)">−0.006 to −0.013</p></div>
+</div>
+<p class="small">PPO minus the best rule, 3 training runs each.</p>
+<div class="cards">
+<div class="card"><p class="big" style="color:var(--offload)">50% vs 89%</p><p class="body">How often PPO offloaded on the real walk, versus the hindsight oracle: far too cautious.</p></div>
+<div class="card"><p class="big" style="color:var(--onboard)">−62 vs −77 dBm</p><p class="body">The best signal cut-off in made-up worlds versus the real apartment. Calibration is place-specific.</p></div>
+</div>
+<p class="pg">11</p>
+<aside>A fair worry: maybe PPO only memorised that the patio is bad. So we built a generator of random apartments from the statistics of our recordings, with slow, hidden, bursty and dead areas, and trained PPO on thousands of them. On new made-up apartments PPO beat the best rule on all three runs, by about 0.013. Learning helps when trouble spots are varied and hidden. But on the real walk it lost: it offloaded only half the time while the oracle offloads 89 percent. Our real apartment turned out to be an easy one, and habits learned in harder worlds were too careful. Even the best signal cut-off differs, minus 62 versus minus 77 dBm.</aside>
+</section>

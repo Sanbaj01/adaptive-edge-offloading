@@ -1,0 +1,439 @@
+{
+ "spots": [
+  {
+   "spot": "Desk (laptop)",
+   "key": "desk",
+   "n": 1661,
+   "dist_m": 0.0,
+   "ping_med": 2.8,
+   "xfer_med": 11.0,
+   "xfer_over50": 0.0,
+   "rssi_med": -38
+  },
+  {
+   "spot": "Bed",
+   "key": "center_bed",
+   "n": 698,
+   "dist_m": 2.31,
+   "ping_med": 2.84,
+   "xfer_med": 12.4,
+   "xfer_over50": 0.0,
+   "rssi_med": -54
+  },
+  {
+   "spot": "Bedroom door",
+   "key": "door_corner",
+   "n": 1735,
+   "dist_m": 3.63,
+   "ping_med": 2.72,
+   "xfer_med": 12.6,
+   "xfer_over50": 0.0,
+   "rssi_med": -61
+  },
+  {
+   "spot": "Closet",
+   "key": "closet_corner",
+   "n": 1209,
+   "dist_m": 2.29,
+   "ping_med": 2.75,
+   "xfer_med": 13.8,
+   "xfer_over50": 0.02,
+   "rssi_med": -63
+  },
+  {
+   "spot": "Window",
+   "key": "window_corner",
+   "n": 1369,
+   "dist_m": 4.51,
+   "ping_med": 2.86,
+   "xfer_med": 16.5,
+   "xfer_over50": 0.0,
+   "rssi_med": -66
+  },
+  {
+   "spot": "Hall",
+   "key": "outside_door",
+   "n": 896,
+   "dist_m": 4.83,
+   "ping_med": 2.85,
+   "xfer_med": 18.9,
+   "xfer_over50": 0.01,
+   "rssi_med": -72
+  },
+  {
+   "spot": "TV table",
+   "key": "outside_tv_table",
+   "n": 1120,
+   "dist_m": 7.06,
+   "ping_med": 2.89,
+   "xfer_med": 19.2,
+   "xfer_over50": 0.01,
+   "rssi_med": -71
+  },
+  {
+   "spot": "Main door",
+   "key": "outside_main_door",
+   "n": 1364,
+   "dist_m": 4.14,
+   "ping_med": 2.95,
+   "xfer_med": 21.9,
+   "xfer_over50": 0.04,
+   "rssi_med": -72
+  },
+  {
+   "spot": "Kitchen island",
+   "key": "outside_island",
+   "n": 1361,
+   "dist_m": 6.23,
+   "ping_med": 2.79,
+   "xfer_med": 25.0,
+   "xfer_over50": 0.03,
+   "rssi_med": -77
+  },
+  {
+   "spot": "Pantry",
+   "key": "outside_pantry_corner",
+   "n": 1000,
+   "dist_m": 7.01,
+   "ping_med": 3.01,
+   "xfer_med": 28.2,
+   "xfer_over50": 0.08,
+   "rssi_med": -73
+  },
+  {
+   "spot": "Sofa",
+   "key": "outside_sofa",
+   "n": 1259,
+   "dist_m": 9.4,
+   "ping_med": 2.97,
+   "xfer_med": 29.3,
+   "xfer_over50": 0.08,
+   "rssi_med": -77
+  },
+  {
+   "spot": "Stove",
+   "key": "outside_door_stive",
+   "n": 1325,
+   "dist_m": 7.31,
+   "ping_med": 2.85,
+   "xfer_med": 34.1,
+   "xfer_over50": 0.17,
+   "rssi_med": -80
+  },
+  {
+   "spot": "Patio",
+   "key": "Outside_patio",
+   "n": 1219,
+   "dist_m": 10.92,
+   "ping_med": 3.35,
+   "xfer_med": 74.1,
+   "xfer_over50": 0.91,
+   "rssi_med": -82
+  }
+ ],
+ "flight": {
+  "rows_in_loops": 8745,
+  "loops": 3,
+  "loop_medians": [
+   19.7,
+   17.9,
+   17.5
+  ],
+  "max_xfer_ms": 1383.0,
+  "n_over_100": 100,
+  "share_over_100_sofa_patio": 0.92
+ },
+ "summary": [
+  {
+   "label": "Replay, PPO trained on the apartment map (60 ms)",
+   "real_walk": true,
+   "seeds": [
+    -0.0142,
+    0.0047,
+    0.002
+   ],
+   "ci_max": 0.0012
+  },
+  {
+   "label": "Replay, PPO trained on generated worlds (60 ms)",
+   "real_walk": true,
+   "seeds": [
+    -0.0129,
+    -0.0096,
+    -0.0062
+   ],
+   "ci_max": 0.0017
+  },
+  {
+   "label": "Replay, generated worlds, held-out worlds (60 ms)",
+   "real_walk": false,
+   "seeds": [
+    0.0124,
+    0.0131,
+    0.0131
+   ],
+   "ci_max": 0.0053
+  },
+  {
+   "label": "Isaac arena, Fourier position, vs zone-map rule",
+   "real_walk": false,
+   "seeds": [
+    0.0296,
+    0.0295,
+    0.0294
+   ],
+   "ci_max": 0.001
+  },
+  {
+   "label": "Isaac arena, Fourier position, vs full-map rule",
+   "real_walk": false,
+   "seeds": [
+    -0.0032,
+    -0.0033,
+    -0.0034
+   ],
+   "ci_max": 0.0004
+  },
+  {
+   "label": "Isaac apartment PPO on the walk (60 ms)",
+   "real_walk": true,
+   "seeds": [
+    0.0039,
+    0.0048,
+    0.0048
+   ],
+   "ci_max": 0.0011
+  },
+  {
+   "label": "Isaac generated-world PPO on the walk (60 ms)",
+   "real_walk": true,
+   "seeds": [
+    -0.019,
+    -0.0265,
+    -0.0262
+   ],
+   "ci_max": 0.006
+  },
+  {
+   "label": "Team of 3, one edge server, walk (100 ms)",
+   "real_walk": true,
+   "seeds": [
+    0.0057,
+    0.0042,
+    0.008
+   ],
+   "ci_max": 0.0017
+  },
+  {
+   "label": "Team of 3, one edge server, walk (60 ms)",
+   "real_walk": true,
+   "seeds": [
+    0.0061,
+    0.0073,
+    0.0064
+   ],
+   "ci_max": 0.0023
+  },
+  {
+   "label": "Team of 3, measured accuracy (hard), walk (60 ms)",
+   "real_walk": true,
+   "seeds": [
+    0.0043,
+    0.0043,
+    0.0046
+   ],
+   "ci_max": 0.0005
+  },
+  {
+   "label": "Team of 5, one edge server, walk (100 ms)",
+   "real_walk": true,
+   "seeds": [
+    0.0223,
+    0.0226,
+    0.0225
+   ],
+   "ci_max": 0.0016
+  },
+  {
+   "label": "Team of 5, one edge server, walk (60 ms)",
+   "real_walk": true,
+   "seeds": [
+    -0.0006,
+    -0.0046,
+    0.0037
+   ],
+   "ci_max": 0.0015
+  },
+  {
+   "label": "Team of 5, two fixed stations (100 ms)",
+   "real_walk": false,
+   "seeds": [
+    0.0142,
+    0.0142,
+    0.013
+   ],
+   "ci_max": 0.0008
+  },
+  {
+   "label": "Team of 5, PPO-driven mobile station (100 ms)",
+   "real_walk": false,
+   "seeds": [
+    0.0094,
+    0.0082,
+    0.0077
+   ],
+   "ci_max": 0.0007
+  }
+ ],
+ "stations_d100": [
+  {
+   "team": 5,
+   "stations": 1,
+   "best_rule": "rssi_team_rule",
+   "rule": 0.801,
+   "ppo_min": 0.8087,
+   "ppo_max": 0.8118,
+   "oracle": 0.8622
+  },
+  {
+   "team": 5,
+   "stations": 2,
+   "best_rule": "probe_rule",
+   "rule": 0.8567,
+   "ppo_min": 0.8697,
+   "ppo_max": 0.8709,
+   "oracle": 0.9247
+  },
+  {
+   "team": 5,
+   "stations": 3,
+   "best_rule": "probe_rule",
+   "rule": 0.9032,
+   "ppo_min": 0.9086,
+   "ppo_max": 0.9099,
+   "oracle": 0.9403
+  },
+  {
+   "team": 3,
+   "stations": 1,
+   "best_rule": "rssi_team_rule",
+   "rule": 0.8414,
+   "ppo_min": 0.8449,
+   "ppo_max": 0.8472,
+   "oracle": 0.9047
+  },
+  {
+   "team": 3,
+   "stations": 2,
+   "best_rule": "probe_rule",
+   "rule": 0.9059,
+   "ppo_min": 0.9221,
+   "ppo_max": 0.9223,
+   "oracle": 0.9446
+  },
+  {
+   "team": 3,
+   "stations": 3,
+   "best_rule": "probe_rule",
+   "rule": 0.9337,
+   "ppo_min": 0.9373,
+   "ppo_max": 0.9378,
+   "oracle": 0.9481
+  }
+ ],
+ "latency_model": {
+  "q": [
+   0.3,
+   0.325,
+   0.35,
+   0.375,
+   0.4,
+   0.425,
+   0.45,
+   0.475,
+   0.5,
+   0.525,
+   0.55,
+   0.575,
+   0.6,
+   0.625,
+   0.65,
+   0.675,
+   0.7,
+   0.725,
+   0.75,
+   0.775,
+   0.8,
+   0.825,
+   0.85,
+   0.875,
+   0.9,
+   0.925,
+   0.95,
+   0.975,
+   1.0
+  ],
+  "median_ms": [
+   236.7,
+   217.9,
+   195.5,
+   180.4,
+   165.9,
+   153.9,
+   141.8,
+   131.3,
+   125.6,
+   116.7,
+   109.2,
+   103.3,
+   95.8,
+   90.8,
+   86.2,
+   80.9,
+   76.2,
+   72.4,
+   68.0,
+   65.4,
+   61.7,
+   59.4,
+   57.0,
+   55.1,
+   53.1,
+   51.5,
+   50.1,
+   48.9,
+   48.2
+  ],
+  "miss_100": [
+   1.0,
+   0.999,
+   0.998,
+   0.995,
+   0.987,
+   0.974,
+   0.941,
+   0.887,
+   0.843,
+   0.75,
+   0.661,
+   0.57,
+   0.448,
+   0.368,
+   0.282,
+   0.221,
+   0.161,
+   0.108,
+   0.068,
+   0.05,
+   0.03,
+   0.021,
+   0.012,
+   0.005,
+   0.003,
+   0.002,
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

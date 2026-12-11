@@ -1,0 +1,13 @@
+<section id="stress">
+<p class="eyebrow">Stress tests · Isaac arena</p>
+<h2>The learned-map win is real, but fragile</h2>
+<table class="tbl">
+<tr><th style="width:38%">Check</th><th style="width:40%">Result</th><th>Verdict</th></tr>
+<tr><td>Give a rule the full WiFi map</td><td>Rule 0.795 vs PPO 0.792 (oracle 0.796)</td><td style="color:#A8332E">Rule wins</td></tr>
+<tr><td>Move one zone after training</td><td>PPO 0.713, below always-onboard 0.750</td><td style="color:#A8332E">PPO breaks</td></tr>
+<tr><td>Hidden slow-downs back on</td><td>PPO 0.761–0.762 vs best rule 0.758</td><td style="color:#1C6E48">Small win (+0.003, 3/3)</td></tr>
+</table>
+<p class="lead">PPO’s value here is learning the map by itself, without a survey. It doesn’t beat a rule that is handed the map, and its memorised map fails if the layout changes.</p>
+<p class="pg">15</p>
+<aside>We went back and stress-tested the first win from Isaac Lab. First, we gave a rule the complete WiFi map: it scored 0.795, slightly better than PPO’s 0.792 and almost the oracle. So PPO didn’t beat a map; its value is learning the map from experience. Second, we moved one interference zone after training: PPO kept offloading in the new zone and dropped to 0.713, worse than never offloading. A memorised map breaks when the world changes. Third, with the random slow-downs back on, PPO with the wave features kept a small win of about 0.003, on all three runs.</aside>
+</section>

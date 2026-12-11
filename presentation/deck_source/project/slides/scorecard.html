@@ -1,0 +1,20 @@
+<section id="scorecard" class="alt">
+<h2>What worked, what didn’t</h2>
+<table class="tbl" style="font-size:24px">
+<tr><th style="width:68%">Claim</th><th>Result</th></tr>
+<tr><td>PPO learns a near-perfect switch (simple simulator)</td><td style="color:#1C6E48">Yes</td></tr>
+<tr><td>PPO beats a well-tuned rule (one drone, ping clues)</td><td style="color:#A8332E">No</td></tr>
+<tr><td>Training on random networks beats re-tuning a rule</td><td style="color:#A8332E">No</td></tr>
+<tr><td>PPO learns a hidden location map (Isaac, Fourier features)</td><td style="color:#1C6E48">Yes, +0.030 over map-less rules</td></tr>
+<tr><td>…beats a rule given the map, or survives a moved zone</td><td style="color:#A8332E">No (0.792 vs 0.795; 0.713)</td></tr>
+<tr><td>Pings miss real WiFi slow-downs (ESP32)</td><td style="color:#1C6E48">Yes</td></tr>
+<tr><td>PPO trained on made-up worlds transfers to the real walk</td><td style="color:#A8332E">No, too careful</td></tr>
+<tr><td>Apartment-trained PPO + RSSI beats the best rule on the real walk</td><td style="color:#1C6E48">Yes, small (+0.005)</td></tr>
+<tr><td>Teammate-aware PPO beats team rules, 3 drones (real walk)</td><td style="color:#1C6E48">Yes (+0.004 to +0.008; +0.001 to +0.005 measured acc.)</td></tr>
+<tr><td>Teammate-aware PPO beats team rules, 5 drones, 100 ms</td><td style="color:#1C6E48">Yes (+0.022)</td></tr>
+<tr><td>Onboard vs edge accuracy gap is large</td><td style="color:#A8332E">No (2–5 points)</td></tr>
+<tr><td>Works on a real flying drone</td><td style="color:#8A5A00">Not tested yet</td></tr>
+</table>
+<p class="pg">17</p>
+<aside>Here is the scorecard. Learning worked in simulation from the start, but a well-tuned rule matched it whenever the ping told the story. It won clearly when drones had to coordinate over a shared WiFi, more so with five drones than three. A learned location map helped too, but a rule given the map does as well, and the learned map breaks if the layout changes. It did not transfer from made-up worlds to the real apartment, and our accuracy assumption was too generous. And we have not yet tested on a real flying drone.</aside>
+</section>
